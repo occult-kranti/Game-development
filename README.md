@@ -1,6 +1,6 @@
 # Game-development
 
-**Gameslop studio headquarters** · [Play online](https://gameslop.occultkranti.com/play) · [Browse 35 projects](projects/) · [Reuse by mechanic](reuse/) · [Ten review rounds](reporting/) · [Downloads](releases/)
+**Gameslop studio headquarters** · [Play online](https://gameslop.occultkranti.com/play) · [Browse 35 projects](projects/) · [Reuse by mechanic](reuse/) · [Asset register](assets/registry.csv) · [Ten review rounds](reporting/) · [Downloads](releases/)
 
 ![The procedural parlour scene](renders/parlour.png)
 

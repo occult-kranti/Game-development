@@ -1,5 +1,7 @@
 # Art library
 
+[Filter the asset registry](registry.csv) by type or filename. The register includes the path, guide, byte size, SHA-256, reuse case and a check for each public visual or layout export. Paths start at the repository root.
+
 | Folder | Use | Source of truth |
 |---|---|---|
 | [scenes](scenes/) | Nine editable public game backdrops | SVG viewBox, gradients and foreground contrast |

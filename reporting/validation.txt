@@ -1,7 +1,8 @@
-01 / Folder coverage: 60 README files and 656 local Markdown destinations.
+01 / Folder coverage: 60 README files and 659 local Markdown destinations.
 02 / Source integrity: 35 verified game documents, 24 main games and 11 modes.
 03 / Reuse: 100 function declarations checked against the actual source lines.
 04 / Layout validation: Verified 8 layout families, 9 par lengths, 3 continuous paths, 60 colour tokens, 4 icons and 31 SVG files.
+126 public art, design and map records
 05 / Art register: 45 WebPs, 35 covers, 140 placements and 88 source records reconciled.
 06 / Handoff: starter and Cinder forks contain four forms each. Overwrite refused.
 07 / Starter: inline copy synchronized, 8 Node tests passed.

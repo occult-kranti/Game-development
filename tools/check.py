@@ -73,6 +73,7 @@ for k in ids:
     require((root/'renders/covers'/(k+'.webp')).exists(),k)
 for name in ['bark','brass','forest_floor','laminate','loom','mosaic','mud_leaves','paper','rock_face']:
     for size in [192,256,384,768,1024]:require((root/f'assets/tiles/{name}{size}.webp').is_file(),name)
+print(cmd(sys.executable,'tools/register.py','--check').strip())
 print('05 / Art register: 45 WebPs, 35 covers, 140 placements and 88 source records reconciled.')
 with tempfile.TemporaryDirectory() as temp:
     for base in ['dusk-ferry','cinder']:

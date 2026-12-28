@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.zip binary
+# Preserve the downloadable CSV exactly, including its CRLF records.
+reuse/reuse-matrix.csv -text whitespace=cr-at-eol

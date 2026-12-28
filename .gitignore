@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+/private/
+/drafts/
+/assets/surfaces/vendor/
+/assets/surfaces/out/
+/assets/surfaces/baker/target/
+/assets/surfaces/table/Parlour.*

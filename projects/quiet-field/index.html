@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiet Field · The Gardener’s Glove</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#e9e9cb;--text:#233825;--accent:#395b34;--ink:#fff8e5;font:16px/1.4 system-ui,sans-serif;color:var(--text);background:var(--paper)}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(8px,2vmin,26px);-webkit-tap-highlight-color:transparent}
+main{width:min(100%,570px);min-width:0}
+h1,h2,p{margin:0}
+h1{line-height:1;font-size:clamp(1.75rem,6.5vmin,3.2rem);letter-spacing:-.055em}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border-radius:10px;border:1px solid currentColor;background:transparent;min-height:42px;padding:.52rem .84rem;font-size:.92rem;font-weight:650}
+button{user-select:none;-webkit-user-select:none}button:active:not(:disabled){filter:brightness(.86)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px;z-index:3}
+.primary{background:var(--accent);color:var(--ink);border-color:transparent}
+small,.kicker{font:700 .72rem/1.35 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
+[hidden]{display:none!important}
+svg{display:block;width:100%;height:auto;pointer-events:none}
+.help{font-size:.84rem;line-height:1.5;text-align:center;margin-top:12px}
+canvas{display:block;max-width:100%;touch-action:none}
+
+body{background:radial-gradient(ellipse at center,#fff9e7,#e7e7c6);color:#243e29}
+main{max-width:500px}
+h1{font:bold clamp(2rem,7vmin,3.1rem)/1.12 Georgia,serif;letter-spacing:-.04em}
+.kicker{color:#536735}
+#field{display:grid;gap:3px;aspect-ratio:1;max-width:min(100%,max(260px,56svh));background:#516b3e;border:6px solid #41633a;border-radius:12px;margin:auto;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;box-shadow:0 4px #324d30}
+#field button{border:none;border-radius:4px;min-width:0;min-height:0;position:relative;display:grid;place-items:center;padding:0;background:linear-gradient(153deg,#acd06c,#81a856);box-shadow:inset 0 -3px #628c4d;font:900 clamp(.92rem,3.3vmin,1.45rem) Georgia,serif;transition:background .15s}
+#field button:nth-child(even){background:linear-gradient(153deg,#a2bd6a,#85a251)}
+#field button.open{background:#f1e4be;box-shadow:none}
+#field button.bloom{background:#f7b092;box-shadow:none}
+#field button:focus-visible{outline:3px solid #17291b;outline-offset:-3px}
+#field svg{width:83%;height:83%;position:absolute}
+#mode,#probe{border-color:#67784c;font-weight:700}
+#tools{justify-content:center;gap:6px;margin:9px 0 6px}
+#tools button{padding:.45rem .64rem}
+#tools button[aria-pressed=true]{background:#35502b;color:#fef5cd}
+#info{margin:10px 0;font-weight:bold;font-size:.85rem}
+#note{text-align:center;min-height:1.45em;margin-top:12px;font-weight:bold;font-size:.93rem}
+#rules{margin-top:9px;font-size:.9rem}
+select{max-width:46%;background:#fcf3d7;font-size:.88rem}
+.help{margin:7px 0 0;font-size:.8rem}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.atelier{position:relative;margin:12px auto;isolation:isolate}
+.atelier>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.atelier #field{margin:0;max-width:none;width:100%;border:0;background:none;box-shadow:none}
+.atelier{max-width:min(100%,max(260px,56svh));border:5px solid #395235;border-radius:16px;overflow:hidden;box-shadow:0 5px #243a2a,0 12px 25px #41421b40}
+.atelier #field button{background:none!important;box-shadow:none!important;color:transparent!important}
+#field button svg{opacity:0}#field button:hover{outline:3px solid #ffffae;outline-offset:-4px}
+body{background:radial-gradient(ellipse at 55% 37%,#fff8e5,#c8daaf)}
+
+/* Portrait sheet */
+.portraitTip,.portraitGoal,dialog.portraitHelp:not([open]){display:none}
+dialog.portraitHelp{box-sizing:border-box;width:min(92%,26rem);max-height:80vh;max-height:min(80dvh,calc(100dvh - 66px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));border:1px solid currentColor;border-radius:19px;padding:21px;color:var(--fg,var(--text,#fff));background:var(--base,var(--paper,#14263a));font:16px/1.45 system-ui,sans-serif;box-shadow:0 9px 40px #0005}
+dialog.portraitHelp::backdrop{background:#090c18bd}
+dialog.portraitHelp h2{font-size:1.28rem;line-height:1.13}
+dialog.portraitHelp p{margin:13px 0}
+dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:var(--accent);color:var(--base,var(--ink,#17161e));border:none;border-radius:10px}
+@media(max-width:640px) and (orientation:portrait){
+ html{--view:100vh;--top:max(env(safe-area-inset-top,0px),var(--gameslop-top,0px));--low:env(safe-area-inset-bottom,0px);--room:calc(var(--view) - var(--top) - var(--low));scroll-padding-top:calc(var(--top) + 8px);scroll-padding-bottom:calc(var(--low) + 10px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ @supports(height:100dvh){html{--view:100dvh}}
+ body{display:flex;align-items:stretch;justify-content:center;flex-direction:column;min-height:var(--view);margin:0;padding:calc(var(--top) + 6px) max(9px,env(safe-area-inset-right,0px)) calc(var(--low) + 8px) max(9px,env(safe-area-inset-left,0px));-webkit-tap-highlight-color:transparent}
+ body>main{width:100%;min-width:0;margin:auto;flex:none;position:relative}
+ button,select,summary{touch-action:manipulation;scroll-margin-block:8px}
+ button,select{min-width:0;min-height:46px;font-size:clamp(14px,3.9vw,17px);line-height:1.2;padding:7px 6px;-webkit-user-select:none;user-select:none}
+ select{font-size:16px}
+ button:focus-visible,select:focus-visible{outline-offset:2px}
+ main .portraitTip{display:grid;place-items:center;justify-self:end;flex:0 0 44px;min-height:44px;width:44px;padding:0;border-radius:50%;font:700 20px Georgia,serif;border:1px solid currentColor;color:inherit;background:transparent;box-shadow:none}
+ main .portraitGoal{display:block;margin:0;font-size:clamp(13px,3.65vw,16px);font-weight:550;text-align:center;line-height:1.28;text-wrap:balance}
+ .help{display:none}
+ @media(prefers-reduced-motion:reduce){button,button:active{transition:none!important;animation:none!important;translate:none!important}}
+
+ main{max-width:520px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:clamp(5px,calc(var(--room) * .012),11px)}
+ header{flex-wrap:nowrap;min-height:44px;gap:6px}
+ header>div:first-child{flex:1;min-width:0}
+ header h1{font-size:clamp(20px,6.3vw,31px);line-height:1.03}
+ header .kicker,header small{font-size:clamp(10px,2.85vw,12px);letter-spacing:.07em}
+ header select{padding-inline:4px;max-width:43%;min-width:0}
+ .row{gap:4px;flex-wrap:nowrap}
+ .atelier{margin:0 auto;max-width:100%;width:100%}
+ #next{min-height:49px}
+ #message,#note{line-height:1.2;font-size:14px;margin:0;text-align:center}
+ main :is(.objective,#instructions,#rules,#task),header+p:not(.portraitGoal){display:none}
+
+ header .kicker{display:none}
+ header h1{font-size:clamp(19px,6vw,28px)}
+ header select{max-width:46%;font-size:14px}
+ #info{margin:0;font-size:clamp(12px,3.35vw,15px);font-variant-numeric:tabular-nums}
+ .atelier{width:min(100%,max(253px,calc(var(--room) - 231px)));border-width:3px}
+ .atelier #field{gap:0}
+ .atelier #field button{padding:0;min-height:0;-webkit-touch-callout:none}
+ .atelier #field button:focus-visible{outline:3px solid #152015;outline-offset:-3px}
+ #note{display:grid;align-content:center;min-height:2.4em}
+ #tools{display:grid;grid-template-columns:1fr 1.05fr 1.12fr;margin:0;gap:5px}
+ #tools button{padding:6px 3px;min-height:48px}
+ #mode:not([aria-pressed=true]){border-width:2px}
+}
+/* End portrait sheet */</style>
+</head>
+<body>
+<main>
+
+<header><div><div class="kicker">The Gardener’s Glove</div><h1>Quiet Field</h1></div>
+<select aria-label="Field size" id="size"><option value="7">Meadow · 7×7</option><option value="9">Orchard · 9×9</option></select></header>
+<p id="rules">Open all safe plots. Each number counts neighbouring thistles, including diagonals. Your first dig is safe.</p>
+<div id="info" class="row"><span id="count"></span><span id="glove"></span><span id="opened"></span></div>
+<div id="field" role="group" aria-label="Garden"></div>
+<p id="note" role="status"></p>
+<div class="row" id="tools"><button id="mode">Dig</button><button id="probe">Scan 3×3</button><button id="new" class="primary">New field</button></div>
+<p class="help">Tap or use arrows and Enter to dig. Hold, right-click or press F to flag. Tap Dig to switch tools. Your glove stops one mistake, or spend it with Scan to reveal a patch.</p>
+
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+
+function workshop(ctx,seed=37){
+  const C=ctx
+  const rnd=()=>((seed=seed*16807%2147483647)-1)/2147483646
+  function fill(paint,line,width=1,path){
+    if(paint){C.fillStyle=paint;path?C.fill(path):C.fill()}
+    if(line){C.strokeStyle=line;C.lineWidth=width;path?C.stroke(path):C.stroke()}
+  }
+  function path(d,f,l,w){if(typeof Path2D!=='undefined')fill(f,l,w,new Path2D(d))}
+  function circle(x,y,r,f,l,w){C.beginPath();C.arc(x,y,r,0,Math.PI*2);fill(f,l,w)}
+  function oval(x,y,rx,ry,f,l,w,a=0){C.beginPath();C.ellipse(x,y,rx,ry,a,0,Math.PI*2);fill(f,l,w)}
+  function box(x,y,w,h,r,f,l,t){C.beginPath();C.roundRect(x,y,w,h,r);fill(f,l,t)}
+  function stops(g,colors){colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+  const lin=(x,y,u,v,...colors)=>stops(C.createLinearGradient(x,y,u,v),colors)
+  const rad=(x,y,r,...colors)=>stops(C.createRadialGradient(x,y,0,x,y,r),colors)
+  function glow(x,y,r,color){circle(x,y,r,rad(x,y,r,color,color.slice(0,7)+'00'))}
+  function txt(t,x,y,size,color,face='sans-serif'){C.fillStyle=color;C.font='bold '+size+'px '+face;C.textAlign='center';C.textBaseline='middle';C.fillText(t,x,y)}
+  function grain(x,y,w,h,n,scale=1){
+    for(let i=0;i<n;i++){C.fillStyle=i%2?'#fff7bf28':'#20102b23';C.fillRect(x+w*rnd(),y+h*rnd(),scale*(.5+1.5*rnd()),scale)}
+  }
+  function sun(x,y,r,color){path('M'+x+' '+(y-r)+'q0 '+r+' '+r+' '+r+'q-'+r+' 0 -'+r+' '+r+'q0 -'+r+' -'+r+' -'+r+'q'+r+' 0 '+r+' -'+r,color)}
+  return {rnd,path,circle,oval,box,lin,rad,glow,txt,grain,sun}
+}
+function mural(w,h,paint){
+ const layer=document.createElement('canvas')
+ layer.width=w;layer.height=h
+ const brush=layer.getContext('2d')
+ paint(brush,workshop(brush))
+ return layer
+}
+
+const artwork=document.createElement('canvas')
+artwork.setAttribute('aria-hidden','true')
+const mount=document.createElement('div')
+mount.className='atelier'
+const surface=$('field')
+surface.before(mount)
+mount.append(artwork,surface)
+function illuminate(){
+ const [wide,tall]=[n*100,n*100]
+ if(artwork.width!==wide||artwork.height!==tall){artwork.width=wide;artwork.height=tall}
+ const C=artwork.getContext('2d')
+ C.save();C.clearRect(0,0,wide,tall)
+ const {rnd,path,circle,oval,box,lin,rad,glow,txt,grain,sun}=workshop(C)
+
+ box(0,0,wide,tall,0,'#294536')
+ for(let i=0;i<n*n;i++){
+  const {rnd,grain}=workshop(C,347+9176*i)
+  const open=seen.has(i),flag=flags.has(i),thorn=finished&&hazards.has(i)
+  C.save();C.translate(i%n*100,Math.floor(i/n)*100)
+  if(open){
+    box(1,1,98,98,8,lin(0,0,12,96,'#bd986b','#f5dcac','#ffe5b8'))
+    grain(4,4,89,88,165,1.8)
+    for(let k=0;k<4;k++){const x=9+rnd()*82,h=k%2?87:14;oval(x,h,3+rnd()*3,3,'#ccad7b','#ecd4a1',1,rnd()*4)}
+    if(counts[i])txt(counts[i],50,55,61,tint[counts[i]])
+  }else{
+    box(1,1,98,97,12,'#374527')
+    box(2,1,96,89,11,lin(0,0,70,80,i%2?'#c7de77':'#cee572','#7bb444','#397539'))
+    C.save();C.clip()
+    for(let k=0;k<43;k++){
+      const x=rnd()*100,y=rnd()*100
+      path('M'+x+' '+y+'l-3 -11l6 8l4 -6l-2 11Z',k%2?'#fff69835':'#30632647')
+    }
+    C.restore()
+    for(let j=0;j<6;j++){
+       C.save();C.translate(49,47);C.rotate(j*1.046+.24*rnd()+i*.67)
+       path('M-1 0Q-19 -26 1 -42Q26 -21 -1 0','#2346244f')
+       path('M0 -1Q-23 -19 -3 -40Q13 -30 0 -1',lin(-9,-23,10,-22,'#315e28','#84bd42','#b7db5f'),'#527a2c',.7)
+       path('M0 -1L-3 -34M-2 -23l-6 -5M-1 -16l6 -6',null,'#d7ec7abf',1.1)
+       C.restore()
+    }
+    if([1,9,16,29,34,41,49,58,74].includes(i)&&!flag&&!thorn){
+      for(let k=0;k<5;k++)circle(47+7*Math.cos(1.257*k),49+7*Math.sin(1.257*k),6,'#fff7d4')
+      circle(47,49,5,'#ffb812')
+    }else circle(49,46,6,'#aad768')
+    if(flag&&!thorn){
+      oval(49,79,25,8,'#17342199');box(35,13,7,71,2,'#63391f','#ffe791',2)
+      path('M38 15Q55 5 82 19L67 37L84 56Q59 43 38 54Z',lin(38,0,80,0,'#ac1d24','#fd6931','#c52532'),'#fff7cc',3)
+      circle(39,12,6,'#ffd139')
+    }
+    if(thorn){
+      circle(50,48,38,'#702846','#ffe3c3',3)
+      for(let j=0;j<10;j++){C.save();C.translate(50,48);C.rotate(j*.628);path('M-8 -6L0 -32L8 -8Z','#ed8599');C.restore()}
+      circle(50,48,11,'#ffcf59')
+    }
+  }
+  C.restore()
+ }
+
+ C.restore()
+}
+const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+
+let n,total,hazards,counts,seen,flags,cells,finished,glove,tool,started,holding,suppress
+const leaf='<path d="M11 29Q12 16 28 12Q29 26 15 28M13 24Q4 22 4 12Q15 14 13 24" fill="#557d3e"/><path d="M10 31L23 18" stroke="#c2db85" stroke-width="2"/>'
+const thorn='<path d="M17 30V14M6 24L17 27 26 21" stroke="#43653b" stroke-width="3"/><path d="M8 14L5 6 12 10 13 4 17 8 21 3 23 10 29 7 26 16Q17 28 8 14" fill="#8f3558"/><path d="M13 13L18 16 23 11" stroke="#ffcab1" stroke-width="2" fill="none"/>'
+const pennant='<path d="M10 29V5" stroke="#3b3f21" stroke-width="3"/><path d="M10 5L30 10 10 18" fill="#cb4427" stroke="#fff6d0" stroke-width="1.5"/>'
+const art=d=>'<svg viewBox="0 0 34 34" aria-hidden="true">'+d+'</svg>'
+const tint=['','#244a86','#32713e','#a1352d','#683881','#812f2f','#174955','#3d2a28','#572917']
+function around(i){
+  const a=[],x=i%n,y=Math.floor(i/n)
+  for(let r=Math.max(0,y-1);r<=Math.min(n-1,y+1);r++)
+    for(let k=Math.max(0,x-1);k<=Math.min(n-1,x+1);k++)if(k+r*n!==i)a.push(k+r*n)
+  return a
+}
+function spread(i,uncovered,marked){
+  const q=[i]
+  while(q.length){
+    const j=q.pop()
+    if(uncovered.has(j)||marked.has(j)||hazards.has(j))continue
+    uncovered.add(j)
+    if(!counts[j])q.push(...around(j))
+  }
+}
+function deducible(first){
+  const open=new Set(),known=new Set()
+  spread(first,open,known)
+  let size=-1
+  while(size!==open.size+known.size){
+    size=open.size+known.size
+    for(const i of open){
+      const near=around(i),rest=near.filter(k=>!known.has(k)&&!open.has(k))
+      if(!rest.length)continue
+      const left=counts[i]-near.filter(k=>known.has(k)).length
+      if(left===rest.length)rest.forEach(k=>known.add(k))
+      else if(!left)rest.forEach(k=>spread(k,open,known))
+    }
+  }
+  return open.size===n*n-total
+}
+function plant(first){
+  const safe=new Set([first,...around(first)])
+  for(let attempt=0;attempt<160;attempt++){
+    const pool=cells.map((_,i)=>i).filter(i=>!safe.has(i))
+    hazards=new Set()
+    while(hazards.size<total)hazards.add(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+    counts=cells.map((_,i)=>around(i).filter(j=>hazards.has(j)).length)
+    if(deducible(first))break
+  }
+  started=true
+}
+function render(note){
+  if(seen.size===n*n-total){
+    finished=true;flags=new Set(hazards)
+    note=glove?'Field cleared with your glove intact!':'All safe plots uncovered!'
+  }
+  cells.forEach((b,i)=>{
+    const open=seen.has(i),marked=flags.has(i),flower=finished&&hazards.has(i)
+    b.className=flower?'bloom':open?'open':''
+    b.innerHTML=flower?art(thorn):open?(counts[i]||''):art(marked?pennant:leaf)
+    b.style.color=open?tint[counts[i]]:''
+    b.setAttribute('aria-label','Row '+(1+Math.floor(i/n))+' column '+(1+i%n)+', '+(flower?'thistle':open?counts[i]+' nearby':marked?'flag':'covered'))
+  })
+  $('note').textContent=note||'Find the safe plots.'
+  $('glove').textContent=glove?'Glove ready':'Glove used'
+  $('opened').textContent=seen.size+' / '+(n*n-total)+' safe'
+  $('count').textContent=flags.size+' / '+total+' flags'
+  illuminate()
+  $('new').textContent=finished?'Play again':'New field'
+  $('mode').textContent=tool==='flag'?'Flag':'Dig'
+  $('mode').setAttribute('aria-pressed',String(tool==='flag'))
+  $('probe').setAttribute('aria-pressed',String(tool==='scan'))
+  $('mode').disabled=finished
+  $('probe').disabled=!glove||!started||finished
+}
+function act(i,action=tool){
+  if(finished)return
+  if(action==='flag'){
+    if(seen.has(i))return
+    if(flags.has(i))flags.delete(i)
+    else if(flags.size<total)flags.add(i)
+    else return render('No flags left. Lift one to move it.')
+    render();return
+  }
+  if(action==='scan'&&glove&&started){
+    glove=false;tool='dig'
+    const patch=[i,...around(i)]
+    patch.forEach(j=>flags.delete(j))
+    patch.forEach(j=>hazards.has(j)?flags.add(j):spread(j,seen,flags))
+    render('Patch surveyed. Glove spent.');return
+  }
+  if(flags.has(i)||seen.has(i))return
+  if(!started)plant(i)
+  if(hazards.has(i)){
+    if(!glove){finished=true;render('A thistle caught you. Field closed.');return}
+    glove=false;flags.add(i);render('Your glove caught a thistle. Take care.');return
+  }
+  spread(i,seen,flags);render()
+}
+function reset(){
+  n=+$('size').value;total=n===7?7:13
+  hazards=new Set();seen=new Set();flags=new Set();counts=[];finished=started=false;glove=true;tool='dig';suppress=-1
+  clearTimeout(holding)
+  $('field').style.gridTemplateColumns='repeat('+n+',1fr)'
+  $('field').style.gridTemplateRows='repeat('+n+',1fr)'
+  $('field').replaceChildren()
+  cells=Array.from({length:n*n},(_,i)=>{
+    const b=document.createElement('button')
+    b.onclick=e=>{if(suppress!==i||!e.detail)act(i);suppress=-1}
+    b.oncontextmenu=e=>{e.preventDefault();clearTimeout(holding);if(suppress!==i)act(i,'flag');suppress=i}
+    b.onpointerdown=e=>{
+      clearTimeout(holding);suppress=-1
+      if(e.button===0)holding=setTimeout(()=>{suppress=i;act(i,'flag')},380)
+    }
+    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(holding)
+    b.onkeydown=e=>{
+      const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key]
+      if(d){e.preventDefault();cells[(i+d+n*n)%(n*n)].focus()}
+      if(e.key.toLowerCase()==='f'&&!e.repeat)act(i,'flag')
+    }
+    $('field').append(b);return b
+  })
+  render('Choose your first plot.')
+}
+$('probe').onclick=()=>{tool=tool==='scan'?'dig':'scan';render(tool==='scan'?'Choose a centre. Tap Scan again to cancel.':'Dig mode')}
+$('mode').onclick=()=>{tool=tool==='dig'?'flag':'dig';render(tool==='flag'?'Flag mode. Tap a square to mark it.':'Dig mode')}
+$('new').onclick=$('size').onchange=reset
+reset()
+
+
+/* Portrait tools */
+;(()=>{
+ const compact=()=>innerWidth<=640&&innerHeight>=innerWidth
+ const heading=document.querySelector('main>header')
+ const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node}
+ const button=make('button','?')
+ button.className='portraitTip';button.type='button'
+ button.setAttribute('aria-label','How to play')
+ button.setAttribute('aria-haspopup','dialog')
+ heading.append(button)
+ const aim=make('p',"Dig safe plots. Numbers count nearby thistles. Hold to flag.")
+ aim.className='portraitGoal'
+ heading.after(aim)
+ const info=document.createElement('dialog')
+ info.className='portraitHelp'
+ const title=make('h2','How to play')
+ title.id='portraitHelpTitle'
+ info.setAttribute('aria-labelledby',title.id)
+ const done=make('button','Back to game')
+ info.append(title,make('p',"Your first dig is safe. Tap Dig to switch to Flag. You can also hold a tile to mark it. Scan uses the glove to reveal the selected plot and its neighbours."))
+ for(const text of document.querySelectorAll('#rules'))info.append(make('p',text.textContent))
+ info.append(done)
+ document.body.append(info)
+ for(const node of [button,info])node.addEventListener('keydown',e=>e.stopPropagation())
+ button.onclick=()=>{
+
+    info.showModal()
+    done.focus({preventScroll:true})
+ }
+ done.onclick=()=>info.close()
+ info.onclose=()=>{if(compact())button.focus({preventScroll:true})}
+
+
+ const garden=$('field')
+ garden.addEventListener('pointerdown',e=>{
+   if(!compact()||e.button!==0)return
+   const x=e.clientX,y=e.clientY,id=e.pointerId
+   function release(){garden.removeEventListener('pointermove',move);for(const kind of ['pointerup','pointercancel'])window.removeEventListener(kind,release,true)}
+   function move(p){if(p.pointerId===id&&Math.hypot(x-p.clientX,y-p.clientY)>9){clearTimeout(holding);release()}}
+   garden.addEventListener('pointermove',move)
+   for(const kind of ['pointerup','pointercancel'])window.addEventListener(kind,release,true)
+ })
+
+})()
+/* End portrait tools */</script>
+</body>
+</html>

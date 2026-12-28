@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lane selection · Studio example</title>
+<link rel="stylesheet" href="themes.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--world-ink);color:#fff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(92%,29rem)}h1{font-size:2rem;line-height:1.15}p{color:var(--world-mut)}label{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+button,select{font:inherit;min-height:50px;color:inherit;border-radius:13px;background:var(--world-panel);border:1px solid var(--world-edge);padding:7px 10px;cursor:pointer}
+button{flex:1;font-weight:700}button[aria-pressed=true]{background:var(--world-a);color:var(--world-ink)}:focus-visible{outline:3px solid var(--world-b);outline-offset:2px}
+div{display:flex;gap:7px;margin:18px 0}output{color:var(--world-a)}
+</style></head>
+<body data-world="earth">
+<main><h1>Choose a bridge</h1><p>Pick one lane. Change the palette to compare the same selection across games.</p>
+<label>Palette<select id="palette"><option value="earth">Earth Forge</option><option value="cue">Cue Circuit</option><option value="yuga">Yuga</option><option value="afterglow">Afterglow</option></select></label>
+<div role="group" aria-label="Bridge"><button aria-pressed="false">Top</button><button aria-pressed="true">Middle</button><button aria-pressed="false">Bottom</button></div>
+<output>Middle bridge selected</output>
+</main>
+<script>
+const controls=document.querySelectorAll('button')
+document.querySelector('select').onchange=e=>document.body.dataset.world=e.target.value
+for(const chosen of controls)chosen.onclick=()=>{
+ for(const button of controls)button.setAttribute('aria-pressed',String(button===chosen))
+ document.querySelector('output').textContent=chosen.textContent+' bridge selected'
+}
+</script>
+</body></html>

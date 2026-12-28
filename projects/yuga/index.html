@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Yuga</title>
+<style>
+:root{--ink:#1a1022;--panel:#382039;--a:#ffdb80;--b:#89e4dc;--edge:#ffffff24;--mut:#e2e6eace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 78% 80% at 70% 0%,var(--panel),var(--ink));background-color:var(--ink);background-repeat:no-repeat;color:#f8fafc;font:500 clamp(14px,1.7vw,17px)/1.38 system-ui,sans-serif;min-height:100dvh}
+main{margin:auto;width:min(98%,980px);padding:clamp(8px,2dvh,22px) 6px}
+h1,h2,p{margin:0}h1{font:bold clamp(34px,5.6vw,54px)/1 Georgia,serif;letter-spacing:-.04em}h2{font-size:clamp(22px,4vw,36px);letter-spacing:-.04em}small,.small,summary{font-size:max(12px,.84em);color:var(--mut)}
+header,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}.row>*{flex:1}.row .fix{flex:none}
+header{margin-bottom:9px}.kicker,output{font:700 max(12px,.85em)/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--a)}
+#goal{margin:6px 0 9px;text-wrap:pretty}.board{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;border:1px solid var(--edge);background:var(--ink);box-shadow:0 15px 36px #0003}
+canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button,select{background:var(--panel);border:1px solid var(--edge);border-radius:12px;color:inherit;line-height:1.15;font-family:inherit;font-weight:750;font-size:1em;min-height:46px;min-width:44px;padding:9px 14px;position:relative;overflow:hidden}
+button[aria-pressed=true],button.hot{background:var(--a);color:var(--ink);border-color:var(--a)}
+button:disabled{cursor:default;opacity:.55}
+button:active:not(:disabled){transform:translateY(1px)}
+@media(hover:hover){button:hover:not(:disabled),summary:hover{filter:brightness(1.15);border-color:var(--a)}}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+[hidden]{display:none!important}
+#tell{min-height:1.5em;color:var(--a);font-size:.96em;font-weight:650;margin:9px 0}
+#hud{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+section{margin:10px 0}strong{color:var(--a)}.accent{color:var(--b)}
+details{border-top:1px solid var(--edge);margin-top:14px;padding:8px 0}
+summary{padding:5px 0}details p{font-size:.92em;margin:7px 0;color:var(--mut)}
+#veil{position:absolute;inset:0;display:grid;place-items:center;background:#030611bb;text-align:center;overflow:auto;padding:8px;backdrop-filter:blur(3px)}
+#veil>div{max-width:510px}#veil p{margin:5px 0 12px;text-wrap:balance}
+#veil button+button{margin-left:6px}
+@media(max-width:570px){.row{gap:6px}main{width:100%;padding:9px}button,select{padding:9px}.board{border-radius:10px}.kicker{font-size:11px}#hud{font-size:.97em}}
+@media(max-height:500px) and (min-width:650px){main{width:min(97%,155dvh);padding:5px 0}header{margin-bottom:4px}.kicker{display:none}h1{font-size:22px}#goal{margin:3px 0}.board{max-width:122dvh;margin:auto}#tell,section{margin:5px 0}button,select{min-height:38px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body{background:radial-gradient(ellipse at top,#4a2140,var(--ink) 75%)}.board{border:1px solid #ffca7c55;border-radius:72px 72px 14px 14px}#picks,.tokens,#pouch{display:flex;gap:7px;align-items:stretch}
+#picks button{flex:1;min-width:0;border-radius:24px 24px 10px 10px;border:1px solid #cc945869;background:linear-gradient(#502c49,#2c1c36);padding:10px 4px;min-height:86px}#picks button:hover:not(:disabled){border-color:var(--a)}
+#picks button:disabled{opacity:.48;border-style:dashed}
+#picks button small{display:block;margin-top:5px;font-family:system-ui;font-weight:500}
+#picks .tokens{justify-content:center;align-items:center;gap:2px}#picks svg{width:min(4.5vw,38px);height:auto}
+#picks .guardian{font:700 min(4vw,26px) Georgia,serif}#picks .guardian svg{display:block;width:min(10vw,58px);margin:0 auto 5px}#picks .guardian b{display:block}
+#guide{margin:6px 0}#guide button{color:var(--a)}#guide small{flex:1}
+#stock{border-top:1px solid #ffffff26;padding-top:10px}#stock h2{font:700 20px Georgia,serif}
+#pouch{margin-top:8px}#pouch div{background:#402741;display:flex;justify-content:center;align-items:center;padding:5px 2px;gap:7px;flex:1;border-radius:9px}
+#pouch svg{width:25px}#tell{font-weight:500}
+@media(max-width:580px){#picks{gap:4px}#picks button{padding:8px 1px;min-height:70px}#picks button small{font-size:11px}#pouch div{gap:3px;font-size:12px}#pouch svg{width:18px}#picks .tokens{flex-wrap:wrap}#picks svg{width:6.5vw}.board{border-radius:25px 25px 8px 8px}#picks .guardian{font-size:16px}}
+/* hand-style */
+#handHelp,#handMission,.handOnly{display:none}
+#handManual{color:#f7f7f6;background:var(--ink);border:1px solid var(--edge);max-height:82vh;max-height:82dvh;max-width:min(94vw,30rem);padding:0 18px 16px;border-radius:20px;overscroll-behavior:contain}
+#handManual:not([open]){display:none}
+#handManual::backdrop{background:#020710db}
+#handManual h2{font-size:1.3rem}
+#handManual .bar{position:sticky;top:0;background:var(--ink);padding:12px 0 8px;border-bottom:1px solid var(--edge);z-index:1}
+#handManual p{font-size:15px;line-height:1.5;margin:12px 0;color:var(--mut)}
+#handManual p:first-of-type{color:var(--a)}
+#handManual button{min-width:56px;min-height:46px}
+canvas:focus-visible{outline-offset:-4px}
+.hand{
+ --vh:100vh;--vh:100dvh;--top:max(5px,env(safe-area-inset-top,0px));--bottom:max(7px,env(safe-area-inset-bottom,0px));
+ --room:calc(var(--vh) - var(--top) - var(--bottom));--gap:clamp(5px,calc((var(--room) - 456px)*.049),14px);
+ --rail:clamp(8px,2.6vw,16px);--touch:clamp(46px,calc(var(--room)*.082),64px);
+ --card:linear-gradient(160deg,#ffffff09,transparent 62%),var(--panel);-webkit-text-size-adjust:100%;
+}
+.hand body{min-height:var(--vh);display:flex;flex-direction:column;padding:var(--top) max(var(--rail),env(safe-area-inset-right,0px)) var(--bottom) max(var(--rail),env(safe-area-inset-left,0px));font-size:clamp(14px,3.8vw,17px);line-height:1.26;overscroll-behavior-y:contain}
+.hand main{width:100%;max-width:510px;padding:0;margin:auto;display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.hand main>*{flex-shrink:0}
+.hand header{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px;align-items:center;margin:0;position:relative}
+.hand header h1{font-size:clamp(19px,5.8vw,29px);line-height:1.08;text-wrap:balance;letter-spacing:-.045em}
+.hand header .kicker,.hand main>details,.hand main>small,.hand #goal,.hand .wideOnly{display:none}
+.hand #handHelp{display:grid;place-content:center;width:44px;height:44px;min-height:44px;font:800 16px/1 system-ui;border-radius:50%;background:#ffffff09;color:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent)}
+.hand #handMission{display:block;font-weight:600;line-height:1.22;font-size:clamp(13px,3.5vw,16px);color:#f3f3f3;margin:0 0 2px}
+.hand :is(.row,.bar){gap:6px;margin:0}
+.hand #hud{gap:2px 7px;margin:0;justify-content:flex-end;align-items:center;font-weight:750;font-size:clamp(12px,3.4vw,15px);line-height:1.22;text-align:right}
+.hand output{letter-spacing:.025em;color:var(--a);font-size:inherit;text-transform:none}
+.hand :is(button,select,input){-webkit-tap-highlight-color:transparent}
+.hand button,.hand select{min-height:var(--touch);padding:6px 8px;font-size:clamp(14px,3.65vw,17px);font-variant-numeric:tabular-nums}
+.hand button:not(.hot):not([aria-pressed=true]){background-image:linear-gradient(175deg,#ffffff0d,transparent 60%)}
+.hand button.hot,.hand button[aria-pressed=true]{box-shadow:inset 0 -3px #0002}
+.hand button:active:not(:disabled){filter:brightness(.86);transform:none}
+.hand select{font-size:16px;min-width:0}
+.hand .board{width:100%;max-width:none;margin:0 auto;isolation:isolate;overflow:hidden;border:0;box-shadow:0 0 0 1px var(--edge),0 9px 24px #0002}
+.hand .board canvas{touch-action:none;-webkit-touch-callout:none}
+.hand #tell{font-weight:640;margin:0;padding:6px 9px;display:flex;align-items:center;justify-content:center;line-height:1.24;min-height:calc(2.48em + 12px);text-align:center;background:#0002;border-radius:10px;color:var(--a);font-size:clamp(13px,3.5vw,16px);text-wrap:pretty}
+.hand #veil{position:fixed;z-index:20;inset:0;padding:var(--top) 12px var(--bottom);background:#01050bd6;backdrop-filter:blur(4px);overscroll-behavior:contain;align-items:safe center}
+.hand #veil>div{width:min(100%,390px);margin:auto;border:1px solid var(--edge);background:var(--card);padding:clamp(16px,5vw,28px);border-radius:22px;box-shadow:0 16px 70px #0009}
+.hand #veil h2{font-size:clamp(23px,6.6vw,32px);line-height:1.12;color:var(--a)}
+.hand #veil p{font-size:16px;line-height:1.4;margin:12px 0 18px}
+.hand #veil button{display:block;width:100%;margin:8px 0 0;min-height:49px;font-size:16px}
+.hand .handOnly{display:block}
+.hand #handSignal{display:flex;align-items:center;justify-content:space-between;gap:5px;font:700 clamp(12px,3.45vw,16px)/1.3 system-ui;font-variant-numeric:tabular-nums;min-height:29px;padding:5px 9px;border-radius:8px;background:#0003}
+.hand #handSignal b{color:var(--a)}.hand #handSignal span{color:var(--b)}
+.hand #handSignal[data-warn=yes] span{color:#ffc09d;text-decoration:underline}
+@media(max-height:605px){.hand #handMission{font-size:12px}.hand #tell{font-size:12.5px}.hand{--gap:5px}}
+@media(max-height:505px){.hand #handMission{display:none}.hand #tell{min-height:32px;padding-block:3px}}
+
+.hand #picks{gap:5px;margin:0}
+.hand #picks .guardian{font:700 clamp(16px,4.7vw,24px) Georgia,serif;min-height:clamp(98px,16dvh,159px);padding:8px 1px}
+.hand #picks .guardian svg{width:clamp(34px,9.5vw,55px);margin-bottom:8px}
+.hand #picks .guardian small{font-size:clamp(12px,3.35vw,16px)}
+.hand #picks button:not(.guardian){min-width:44px;min-height:clamp(66px,11dvh,94px);padding:7px 0;border-radius:16px 16px 9px 9px}
+.hand #picks .tokens{display:flex;flex-wrap:nowrap;gap:0}
+.hand #picks .tokens svg{width:44%;max-width:36px}
+.hand #picks button small{font-size:clamp(12px,3.15vw,16px)}
+.hand #guide{margin:0;gap:8px}
+.hand #guide button{font-size:clamp(13px,3.5vw,16px);color:var(--a);padding:6px 9px}
+.hand #guide small{font-size:clamp(12px,3.15vw,15px)}
+.hand #stock{margin:0;padding-top:6px}
+.hand #stock h2{font-size:16px}
+.hand #pouch{margin-top:5px;gap:5px}
+.hand #pouch div{flex-wrap:nowrap;gap:4px;font-size:clamp(11.5px,2.95vw,15px);padding:6px 2px}
+.hand #pouch svg{width:clamp(14px,4.2vw,24px);flex-shrink:0}
+.hand #tell{font-size:clamp(14px,3.85vw,18px);color:#ffdf96}
+.hand #tell strong{color:#ffdf96}
+.hand #handMission{font-size:clamp(13px,3.6vw,16px)}
+.hand #picks button:disabled{opacity:.62}
+.hand #picks button:disabled small{text-decoration:line-through}
+/* /hand-style */
+</style></head>
+<body><main>
+<header><div><div class=kicker>The evening of eight lights</div><h1>Yuga</h1></div><div id=hud><output id=round>Choose a legend</output></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
+<p id=handMission>Light eight lamps before your rivals.</p>
+<p id=goal>Light 8 lamps before three rival legends. Pick a guardian to begin.</p>
+
+<div class=board><canvas width=1440 height=567 tabindex="0" role="img" aria-label="Four candle towers. Each glowing lamp marks one completed pair of offerings."></canvas>
+<div id=veil role=dialog aria-labelledby=result aria-describedby=summary hidden><div><h2 id=result></h2><p id=summary></p><button class=hot id=again>Play again</button><button id=alt hidden></button></div></div>
+</div>
+<p id=tell role=status aria-live=polite></p>
+<section id=picks></section>
+<div class=bar id=guide><small>Choose a guardian with 1–4 or tap a card.</small></div>
+<section id=stock hidden><div class=bar><h2>Your offerings</h2><strong id=count></strong></div><div id=pouch></div></section>
+<details><summary>How to play &amp; controls</summary><p>Choose a legend. Its element joins your pouch for free in rounds 2, 5, 8 and 11. Match both symbols below your tower to light its next lamp. Matching pairs are spent automatically, and unused tokens carry over. You can light several lamps at once.</p><p>Pick one of five offerings each round. The first pick rotates, so some cards will already be taken. Look one pair ahead. Once per game, use Invoke instead of picking a card to receive your exact next pair.</p><p>Choose with keys 1–5 or touch a card. Press I to invoke. First to 8 lamps by the end of a round wins, including shared victories. After round 12, the highest total wins.</p></details>
+</main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Choose a guardian, then take one pair each round. The matching tokens are spent automatically. Invoke gives the exact pair once per game.</p></dialog><script>
+'use strict';
+/* hand-start */
+// Portrait controls and desktop share one set of game objects and handlers.
+const handRoot=document.documentElement
+function onPhone(){return innerWidth<=640 && innerWidth<=innerHeight}
+let hand=onPhone()
+handRoot.classList.toggle('hand',hand)
+function handText(id,value){let el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value}
+function handSignal(a,b,warn){
+ if(!hand)return
+ handText('handLeft',a);handText('handRight',b)
+ let el=document.getElementById('handSignal'),s=warn?'yes':'no'
+ if(el.dataset.warn!==s)el.dataset.warn=s
+}
+function lockSheet(){
+ const root=document.querySelector('main'),sheet=document.getElementById('veil')
+ root.inert=hand&&!sheet.hidden
+ if(!sheet.hidden)sheet.setAttribute('aria-modal',String(hand))
+}
+function captureHand(e){
+ try{canvas.setPointerCapture?.(e.pointerId)}catch{}
+}
+function reFocus(group,prior){
+ if(!prior)return
+ const node=group.children[prior-1]
+ const next=node&&!node.disabled?node:group.querySelector('button:enabled')
+ if(next)next.focus({preventScroll:true})
+}
+/* /hand-start */
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),W=960,H=378,TAU=2*Math.PI;
+let c=canvas.getContext('2d');c.scale(1.5,1.5);
+
+// One cached scenic plate per game state. Artwork uses a separate random stream.
+let plateBitmap,plateKey,brushSeed=7
+function brush(){brushSeed=Math.imul(1664525,brushSeed)+1013904223>>>0;return brushSeed/4294967296}
+function oval(color,x,y,a,b,angle=0){c.beginPath();c.ellipse(x,y,a,b,angle,0,TAU);c.fillStyle=color;c.fill()}
+function beam(x,y,a,b,color){c.save();c.translate(x,y);c.scale(a,b);glow(0,0,1,color);c.restore()}
+function diamond(x,y,a,b,color){poly(color,x-a,y,x,y-b,x+a,y,x,y+b)}
+function vignette(amount='#020716a8'){
+ let g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.57)
+ g.addColorStop(0,'#04060c00');g.addColorStop(1,amount);fill(g)
+}
+function plate(key,level,paint){
+ if(!plateBitmap||key!==plateKey){
+  plateBitmap=document.createElement('canvas');plateBitmap.width=canvas.width;plateBitmap.height=canvas.height
+  let mainContext=c;c=plateBitmap.getContext('2d');c.scale(1.5,1.5);brushSeed=892
+  try{
+   paint()
+   const img=c.getImageData(0,0,plateBitmap.width,plateBitmap.height)
+   if(img){
+    const data=img.data
+    for(let p=0;p<data.length;p+=4){
+     const b=(brush()-.5)*level
+     data[p]+=b;data[p+1]+=b;data[p+2]+=b
+    }
+    c.putImageData(img,0,0)
+   }
+   plateKey=key
+  }finally{c=mainContext}
+ }
+ c.drawImage(plateBitmap,0,0,W,H)
+}
+
+const low=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+const cap=(v,min,max)=>Math.max(min,Math.min(max,v))
+function fill(col,x=0,y=0,w=W,h=H){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function rect(col,x,y,w,h,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function circle(col,x,y,r){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function ring(col,x,y,r,width=2){c.lineWidth=width;c.strokeStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+function stroke(col,w,...pts){c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.stroke()}
+function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()}
+function label(s,x,y,size=22,col='white',font='system-ui',align='center'){c.font='bold '+size+'px '+font;c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
+function grad(y1,y2,...cols){let g=c.createLinearGradient(0,y1,0,y2);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');circle(g,x,y,r)}
+function pos(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function say(s){$('tell').textContent=s}
+function clearVeil(){const show=!$('veil').hidden;$('veil').hidden=true;$('alt').hidden=true;lockSheet();if(show)canvas.focus({preventScroll:true})}
+function veil(title,msg,action,fn,other,fn2){$('result').textContent=title;$('summary').textContent=msg;$('again').textContent=action;$('again').onclick=fn;$('alt').hidden=!other;if(other){$('alt').textContent=other;$('alt').onclick=fn2}$('veil').hidden=false;lockSheet();$('again').focus({preventScroll:true})}
+function keys(fn){document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('select,summary,input,textarea')||!$('veil').hidden)return;let k=e.key.toLowerCase();if(k===' '&&e.target.matches?.('button')&&e.target.id!=='shoot')return;if(fn(k,e))e.preventDefault()})}
+
+const names=['Surya','Nadi','Vana','Shila'],elements=['Sun','Rain','Leaf','Stone'],ink=['#ffbe55','#7fd9ff','#96e6b7','#e8b5ff']
+const shapes=['<circle cx="20" cy="20" r="9"/><path fill="none" stroke="currentColor" stroke-width="3" d="M20 1v6m0 26v6M1 20h6m26 0h6M6 6l5 5m18 18 5 5M6 34l5-5m18-18 5-5"/>','<path d="M20 2Q7 17 7 24a13 13 0 0 0 26 0Q33 17 20 2M11 24q1 7 9 10q-10 1-9-10"/>','<path d="M4 34Q1 6 36 4Q36 33 9 35L29 11Z"/>','<path d="M20 1L37 15L20 39L3 15ZM20 8L10 16L20 31L30 16Z" fill-rule="evenodd"/>']
+function icon(i){return '<svg aria-hidden="true" viewBox="0 0 40 40" style="color:'+ink[i]+'" fill="currentColor">'+shapes[i]+'</svg>'}
+function symbol(i,x,y,r){
+ const a=ink[i]
+ if(i===0){circle(a,x,y,r*.59);for(let j=0;j<8;j++){let v=j*TAU/8;stroke(a,r*.15,x+r*Math.cos(v)*.77,y+r*Math.sin(v)*.77,x+r*Math.cos(v),y+r*Math.sin(v))}}
+ if(i===1){circle(a,x,y+r*.25,r*.72);poly(a,x-r*.66,y,x,y-r*1.2,x+r*.66,y)}
+ if(i===2){c.save();c.translate(x,y);c.rotate(-.83);c.fillStyle=a;c.beginPath();c.ellipse(0,0,r*1.18,r*.7,0,0,TAU);c.fill();stroke('#174e43',2,-r,0,.55*r,0);c.restore()}
+ if(i===3){poly(a,x-r,y-r*.2,x,y-r,x+r,y-r*.2,x,y+r);poly('#61396f',x-r*.48,y-r*.2,x,y-r*.55,x+r*.48,y-r*.2,x,y+r*.45)}
+}
+let players=[],round=0,cards=[],blessing=true,playing=false,picked=-1,finished=false
+const recipe=[[0,1],[2,3],[1,3],[0,2],[0,3],[1,2],[2,3],[0,1]]
+function pair(p,n=p.lit){return recipe[Math.min(n,7)].map(i=>(i+p.id)%4)}
+function skyline(){
+ plate(0,14,()=>{
+ fill(grad(0,H,'#291942','#ac4663','#ffab57','#431b3c'))
+ for(let i=0;i<138;i++)circle('#ffeacf94',((i*881)%960),((i*i*79)%157),i%3===0?1.6:.8)
+ glow(480,160,245,'#ffb5388c');circle('#ffe1a2',480,158,81)
+ for(let i=0;i<23;i++){let a=i*TAU/23;stroke('#d9947777',2,480+86*Math.cos(a),158+86*Math.sin(a),480+128*Math.cos(a),158+128*Math.sin(a))}
+ for(let j=0;j<3;j++)for(let i=0;i<=10;i++){let x=i*101+20*Math.cos(i*4+j),y=137+Math.sin(i*12.2+j*3)*58+j*60
+ poly(['#9b4157','#7e344f','#512045'][j],x-180,H,x,y,x+200,H)}
+ for(let i=0;i<14;i++){let x=i*81,y=204+22*Math.sin(i*82);fill('#371738',x-30,y,60,140);poly('#371738',x-38,y,x,y-64,x+38,y);stroke('#371738',3,x,y,x,y-83)}
+ fill(grad(268,H,'#742745','#1c122b'),0,272,W,H-272)
+
+ beam(480,292,480,120,'#ff9b5580')
+ for(let i=0;i<1050;i++){
+  let x=brush()*960,y=275+brush()*99
+  stroke(i%3?'#ffc08056':'#210e2d70',brush()*2,x,y,x+brush()*52,y)
+ }
+ for(let s of [-1,1]){
+  c.save();c.translate(480,0);c.scale(s,1)
+  for(let j=0;j<64;j++){
+   let x=brush()*560,y=brush()*24+Math.sin(x*.04)*10
+   oval('#2d102c',x,y,brush()*27+3,7,brush()*3)
+  }
+  stroke('#21122c',1.5,0,0,27,59,90,83,210,20,320,65,480,20)
+  for(let j=0;j<7;j++){
+   let x=226+brush()*253,y=brush()*143
+   stroke('#31112b',1,x,0,x,y)
+   glow(x,y,18,'#ffbf428e');diamond(x,y,4,8,'#ffcb75')
+  }
+  c.restore()
+ }
+ for(let i=0;i<340;i++){
+  let x=brush()*W,y=brush()*H
+  if(i%3===1)glow(x,y,7,'#ff8d48b3')
+  circle('#ffe18e',x,y,brush()*1.4)
+ }
+ vignette('#1e05167c')
+ })
+}
+function draw(){
+ skyline()
+ for(let i=0;i<4;i++){
+  let p=players[i]||{id:i,lit:0},id=p.id,x=134+231*i,base=297
+  let mine=playing&&i===0
+  c.save();c.translate(x,0)
+  const gold=grad(18,296,'#ffeeb4','#b76e39','#ffbd56','#77352a','#ffcd80')
+  const inner=grad(28,275,ink[id]+'8a','#28162a','#190d20','#452038')
+  c.save()
+  c.shadowColor='#160821e0';c.shadowBlur=20;c.shadowOffsetY=9
+  rect('#1b0f28',-83,40,166,249,66)
+  c.restore()
+  if(mine)beam(0,166,121,253,'#ffbd5363')
+  c.beginPath();c.moveTo(-78,282);c.lineTo(-78,110)
+  c.bezierCurveTo(-92,45,-24,51,0,15)
+  c.bezierCurveTo(24,51,92,45,78,110);c.lineTo(78,282);c.closePath()
+  c.lineWidth=10;c.strokeStyle='#331835';c.stroke();c.lineWidth=5;c.strokeStyle=gold;c.stroke()
+  c.fillStyle=inner;c.fill()
+  for(let j=0;j<24;j++){
+   let a=j*TAU/24;c.save();c.translate(0,63);c.rotate(a)
+   if(Math.sin(a)<.72)diamond(31,0,10,3.5,gold);c.restore()
+  }
+  for(let sign of [-1,1]){
+   c.save();c.scale(sign,1)
+   stroke('#f4bb697d',2,65,279,65,97,58,75,45,66)
+   for(let j=0;j<11;j++){let a=j*.127;diamond(77*Math.sin(a),94-61*Math.cos(a),3,4,'#ffe0a2')}
+   rect('#472336',71,101,17,186,6)
+   rect(gold,74,108,8,181,3)
+   for(let j=0;j<14;j++)stroke('#481722b3',1.6,71,121+j*11,85,114+j*11)
+   for(let h of [101,262]){
+    rect(gold,65,h,29,12,4);rect('#523042',68,h+4,23,4,2);diamond(79,h+6,7,7,'#ffebae')
+   }
+   diamond(80,78,8,21,gold)
+   for(let j=0;j<5;j++){let y=124+j*30;diamond(64,y,3,6,ink[id]+'a1')}
+   c.restore()
+  }
+  ring(gold,0,63,22,2.5);circle('#1d1127',0,63,21)
+  diamond(0,18,9,15,gold);circle('#fff3b5',0,16,3)
+  stroke('#ffc1647f',1,0,146,0,265)
+
+  symbol(id,0,63,15)
+  rect('#241026',-49,87,98,30,10)
+  label(mine?'You':names[id],0,104,26,ink[id],'Georgia')
+  label(p.lit+' / 8',0,130,22,'#ffefcf','monospace')
+  for(let j=0;j<8;j++){
+   let y=257-32*Math.floor(j/2),x=j%2?30:-30,on=p.lit>j
+   if(on){
+    beam(x,y-4,46,28,'#fa61178a')
+    glow(x,y-12,24,'#ffb22ce0')
+    poly('#ff7f29',x-8,y-4,x+1,y-26,x+4,y-12,x+7,y-18,x+8,y-4)
+    circle('#ffcb37',x,y-6,7)
+    diamond(x,y-10,5,10,'#fff8b2');circle('#fffde3',x,y-6,3)
+   }
+   else circle('#87576a',x,y-6,3)
+   poly(on?grad(y,y+10,'#ffec9e','#d56818','#ffcb59'):'#84626e',x-18,y,x+18,y,x+8,y+9,x-8,y+9)
+   stroke(on?'#ffeab5':'#aa8190',3,x-18,y,x+18,y)
+  }
+  rect(grad(276,302,'#f2ad66','#592934','#ffbd68','#4c2239'),-96,base-20,192,20,5);rect('#381b32',-105,base-3,210,9,4)
+  for(let j=-4;j<=4;j++)diamond(j*20,base-12,5,4,'#ffdc8e')
+  if(mine)stroke('#ffda88',3,-77,300,77,300)
+  if(playing){rect(mine?'#ffda81':'#a2705c',-84,310,168,59,13)
+   rect(mine?'#154341':'#201528',-82,312,164,55,11)
+   if(p.lit<8){let [a,b]=pair(p);symbol(a,-36,338,19);label('+',0,338,20,'#f3ceb6');symbol(b,36,338,19)}
+   else label('Complete',0,339,22,'#ffdd86','Georgia')
+  }else label(elements[id],0,336,26,'#ffe5c4','Georgia')
+  c.restore()
+ }
+}
+function button(html,title,fn){
+ let el=document.createElement('button');el.innerHTML=html;el.setAttribute('aria-label',title);el.onclick=fn;$('picks').append(el);return el
+}
+function home(){
+ players=[];playing=finished=false;round=0;clearVeil()
+ $('goal').textContent='Light 8 lamps before three rival legends. Pick a guardian to begin.'
+ $('round').textContent='Choose a legend';$('picks').replaceChildren();$('stock').hidden=true
+ for(let i=0;i<4;i++)button(icon(i)+'<b>'+names[i]+'</b><small>+'+elements[i]+'</small>',names[i]+' gains '+elements[i],()=>begin(i)).className='guardian'
+ $('guide').innerHTML='<small>Choose a guardian with 1–4 or tap a card.</small>'
+ say('Your guardian adds a free token in rounds 2, 5, 8 and 11.');draw()
+}
+function begin(id){
+ clearVeil();picked=id;round=0;blessing=true;playing=true;finished=false
+ players=Array.from({length:4},(_,i)=>({id:(id+i)%4,lit:0,bag:[0,0,0,0]}))
+ $('goal').textContent='Light 8 lamps first. Matching pairs are spent automatically. Keep unused tokens for the next lamp.'
+ $('stock').hidden=false
+ next()
+}
+function give(p,t){
+ for(let v of t)p.bag[v]++
+ while(p.lit<8){
+  let [a,b]=pair(p)
+  if(!p.bag[a]||!p.bag[b])return
+  p.bag[a]--;p.bag[b]--;p.lit++
+ }
+}
+function bot(i){
+ let p=players[i],best=-1,value=-1
+ cards.forEach((v,k)=>{
+  if(v.owner)return
+  const sim={...p,bag:[...p.bag]};give(sim,v.t)
+  let weight=(sim.lit-p.lit)*6+pair(sim).reduce((n,a)=>n+Math.min(1,sim.bag[a])*1.8,0)+pair(sim,sim.lit+1).reduce((n,a)=>n+Math.min(1,sim.bag[a])*.75,0)+Math.random()*2.1
+  if(weight>value){value=weight;best=k}
+ })
+ cards[best].owner=names[p.id];give(p,cards[best].t)
+}
+function next(){
+ round++
+ if(round%3===2)for(let p of players)give(p,[p.id])
+ cards=[];let bag=Array.from({length:12},(_,i)=>i%4)
+ function take(){return bag.splice(Math.floor(Math.random()*bag.length),1)[0]}
+ for(let i=0;i<5;i++)cards.push({t:[take(),take()]})
+ const first=(round-1)%4
+ if(first)for(let j=first;j<4;j++)bot(j)
+ if(players[0].lit===8){finishRound();return}
+ render()
+}
+function render(){
+ let p=players[0],later=pair(p,p.lit+1)
+ let old=[...$('picks').children].indexOf(document.activeElement)+1
+ if($('guide').contains(document.activeElement))old=1
+ $('round').textContent='Round '+round+' / 12'
+ $('count').textContent=p.lit+' / 8 lit'
+ $('pouch').innerHTML=p.bag.map((n,i)=>'<div>'+icon(i)+elements[i]+' <b>'+n+'</b></div>').join('')
+ $('picks').replaceChildren()
+ cards.forEach((v,i)=>{
+  let text=v.t.map(k=>elements[k]).join(' + ')
+  let el=button('<div class=tokens>'+v.t.map(icon).join('')+'</div><small>'+(v.owner||'Pick '+(i+1))+'</small>',text+(v.owner?' taken by '+v.owner:''),()=>choose(i))
+  el.disabled=!!v.owner
+ })
+ let words=t=>t.map(i=>elements[i]).join(' + ')
+ say('Light now · '+words(pair(p))+(p.lit<7?'    /    Next · '+words(later):'    /    Final lamp'))
+ $('guide').innerHTML='<small>Tap an available pair or press 1–5.'+(round%3===2?' Free '+elements[p.id]+' added.':'')+'</small>'
+ const inv=document.createElement('button');inv.textContent=blessing?'Invoke exact pair · 1':'Invoke spent';inv.disabled=!blessing;inv.onclick=()=>choose(-1);$('guide').append(inv);draw()
+ if(hand)$('guide').firstChild.textContent=round%3===2?'Free '+elements[p.id]+' added':'Pick a pair'
+ reFocus($('picks'),old)
+}
+function choose(i){
+ if(!playing||finished||i<0&&!blessing||i>=0&&(!cards[i]||cards[i].owner))return
+ let p=players[0]
+ if(i<0){blessing=false;give(p,pair(p))}
+ else{cards[i].owner='You';give(p,cards[i].t)}
+ finishRound()
+}
+function finishRound(){
+ const first=(round-1)%4
+ for(let j=1;j<(first||4);j++)bot(j)
+ let best=Math.max(...players.map(p=>p.lit))
+ if(best===8||round===12){
+  finished=true;render()
+  for(let el of document.querySelectorAll('#picks button,#guide button'))el.disabled=true
+  const winners=players.filter(p=>p.lit===best),won=winners.includes(players[0])
+  let msg=winners.map(p=>p===players[0]?'You':names[p.id]).join(' & ')+' · '+best+' lamps in '+round+' rounds'
+  say(msg);veil(won?winners.length===1?'A new age':'Shared dawn':'Dawn breaks',msg,'Play again',()=>begin(picked),'Change legend',home)
+ }else next()
+}
+keys((k,e)=>{if(e.repeat)return false;if(!playing&&/^[1-4]$/.test(k))begin(+k-1);else if(playing&&(/^[1-5]$/.test(k)||k==='i'))choose(k==='i'?-1:+k-1);else return false;return true})
+home()
+
+/* hand-end */
+;(()=>{
+ const doc=document,main=doc.querySelector('main'),board=doc.querySelector('.board')
+ const modal=$('handManual'),guide=$('handHelp'),sheet=$('veil')
+ const baseTitle=doc.querySelector('h1'),longTitle=baseTitle.textContent
+ const help=doc.querySelector('details')
+ for(let p of help.querySelectorAll('p'))modal.append(p.cloneNode(true))
+ guide.onclick=()=>{
+
+   if(typeof modal.showModal==='function')modal.showModal()
+   else modal.setAttribute('open','')
+   modal.scrollTop=0
+   $('handClose').focus({preventScroll:true})
+ }
+ const back=()=>{if(typeof modal.close==='function')modal.close();else modal.removeAttribute('open');focusBack()}
+ function focusBack(){let el=!sheet.hidden?$('again'):hand?guide:canvas;el.focus({preventScroll:true})}
+ $('handClose').onclick=back
+ modal.addEventListener('close',focusBack)
+ doc.addEventListener('keydown',e=>{
+   if(modal.hasAttribute('open')){
+     e.stopImmediatePropagation()
+     if(e.key==='Escape'){e.preventDefault();back()}
+     return
+   }
+   if(!sheet.hidden&&hand&&e.key==='Tab'){
+     e.preventDefault()
+     let b=$('again')
+     if($('alt').hidden||doc.activeElement!==b)b.focus({preventScroll:true})
+     else $('alt').focus({preventScroll:true})
+   }
+ },true)
+ canvas.addEventListener('pointerdown',e=>{
+   if(!sheet.hidden||modal.hasAttribute('open')||e.isPrimary===false||e.button>0){e.stopImmediatePropagation();return}
+   if(hand)canvas.focus({preventScroll:true})
+ },true)
+
+ function adapt(redraw){
+   const rotated=hand!==onPhone()
+   hand=onPhone()
+   handRoot.classList.toggle('hand',hand)
+   let height=innerHeight
+   if(window.visualViewport&&Math.abs(window.visualViewport.scale-1)<.01)height=Math.min(height,Math.round(window.visualViewport.height))
+   if(hand)handRoot.style.setProperty('--vh',height+'px')
+   else handRoot.style.removeProperty('--vh')
+   baseTitle.textContent=hand?'Yuga':longTitle
+   if(sheet.parentElement!==(hand?doc.body:board))(hand?doc.body:board).append(sheet)
+   lockSheet()
+   if(!sheet.hidden)$('again').focus({preventScroll:true})
+   if(!playing)$('guide').firstChild.textContent=hand?'Pick a legend to choose your free element.':'Choose a guardian with 1–4 or tap a card.'
+   else if(!finished&&redraw)render()
+   if(redraw&&rotated){plateKey=null;draw()}
+ }
+ let pending=false
+ function resize(){
+   if(pending)return
+   pending=true
+   requestAnimationFrame(()=>{pending=false;adapt(true)})
+ }
+ window.addEventListener('resize',resize)
+ window.visualViewport?.addEventListener('resize',resize)
+ adapt(false)
+})()
+/* /hand-end */
+</script></body></html>

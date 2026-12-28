@@ -1,0 +1,11 @@
+/* Project :root colours, deliberately scoped. */
+[data-world="afterglow"]{--world-ink:#180f20;--world-panel:#362334;--world-a:#ffbe79;--world-b:#80ffda;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="akhri"]{--world-ink:#140e1b;--world-panel:#322138;--world-a:#ffd8a3;--world-b:#92f3fc;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="conf"]{--world-ink:#061c2e;--world-panel:#123754;--world-a:#86f6db;--world-b:#ffab8e;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="cue"]{--world-ink:#09061b;--world-panel:#231946;--world-a:#78f8ed;--world-b:#ff85d4;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="cue2"]{--world-ink:#0a1916;--world-panel:#153a2e;--world-a:#f9d58c;--world-b:#8df2c3;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="dojo"]{--world-ink:#14191f;--world-panel:#243237;--world-a:#f1d591;--world-b:#8bdedc;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="earth"]{--world-ink:#0c151b;--world-panel:#24313a;--world-a:#7ae5e4;--world-b:#ff966b;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="eight"]{--world-ink:#081116;--world-panel:#172f3b;--world-a:#e2fa95;--world-b:#eea169;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="yuga"]{--world-ink:#1a1022;--world-panel:#382039;--world-a:#ffdb80;--world-b:#89e4dc;--world-edge:#ffffff24;--world-mut:#e2e6eace;}
+[data-world="yuga-arena"]{--world-ink:#160f2a;--world-panel:#352354;--world-a:#ffda83;--world-b:#79f7da;--world-edge:#ffffff24;--world-mut:#e2e6eace;}

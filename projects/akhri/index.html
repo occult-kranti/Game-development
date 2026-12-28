@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Akhri Yudh</title>
+<style>
+:root{--ink:#140e1b;--panel:#322138;--a:#ffd8a3;--b:#92f3fc;--edge:#ffffff24;--mut:#e2e6eace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 78% 80% at 70% 0%,var(--panel),var(--ink));background-color:var(--ink);background-repeat:no-repeat;color:#f8fafc;font:500 clamp(14px,1.7vw,17px)/1.38 system-ui,sans-serif;min-height:100dvh}
+main{margin:auto;width:min(98%,980px);padding:clamp(8px,2dvh,22px) 6px}
+h1,h2,p{margin:0}h1{font:bold clamp(30px,5vw,52px)/1.05 Georgia,serif;letter-spacing:-.04em}h2{font-size:clamp(22px,4vw,36px);letter-spacing:-.04em}small,.small,summary{font-size:max(12px,.84em);color:var(--mut)}
+header,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}.row>*{flex:1}.row .fix{flex:none}
+header{margin-bottom:9px}.kicker,output{font:700 max(12px,.85em)/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--a)}
+#goal{margin:6px 0 9px;text-wrap:pretty}.board{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;border:1px solid var(--edge);background:var(--ink);box-shadow:0 15px 36px #0003}
+canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button,select{background:var(--panel);border:1px solid var(--edge);border-radius:12px;color:inherit;line-height:1.15;font-family:inherit;font-weight:750;font-size:1em;min-height:46px;min-width:44px;padding:9px 14px;position:relative;overflow:hidden}
+button[aria-pressed=true],button.hot{background:var(--a);color:var(--ink);border-color:var(--a)}
+button:disabled{cursor:default;opacity:.55}
+button:active:not(:disabled){transform:translateY(1px)}
+@media(hover:hover){button:hover:not(:disabled),summary:hover{filter:brightness(1.15);border-color:var(--a)}}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+[hidden]{display:none!important}
+#tell{min-height:1.5em;color:var(--a);font-size:.96em;font-weight:650;margin:9px 0}
+#hud{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+section{margin:10px 0}strong{color:var(--a)}.accent{color:var(--b)}
+details{border-top:1px solid var(--edge);margin-top:14px;padding:8px 0}
+summary{padding:5px 0}details p{font-size:.92em;margin:7px 0;color:var(--mut)}
+#veil{position:absolute;inset:0;display:grid;place-items:center;background:#030611bb;text-align:center;overflow:auto;padding:8px;backdrop-filter:blur(3px)}
+#veil>div{max-width:510px}#veil p{margin:5px 0 12px;text-wrap:balance}
+#veil button+button{margin-left:6px}
+@media(max-width:570px){.row{gap:6px}main{width:100%;padding:9px}button,select{padding:9px}.board{border-radius:10px}.kicker{font-size:11px}#hud{font-size:.97em}}
+@media(max-height:500px) and (min-width:650px){main{width:min(97%,155dvh);padding:5px 0}header{margin-bottom:4px}.kicker{display:none}h1{font-size:22px}#goal{margin:3px 0}.board{max-width:122dvh;margin:auto}#tell,section{margin:5px 0}button,select{min-height:38px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body{background:radial-gradient(ellipse at 15% 0%,#452139,var(--ink) 70%)}.board{border-radius:9px 9px 0 0}
+#loadout label{display:flex;align-items:center;gap:10px;flex:0 1 auto;font-size:.88em}
+#loadout select{font-size:1em;min-height:40px;padding:6px 12px}
+#battle{font-size:.92em;gap:4px;font-weight:700;font-variant-numeric:tabular-nums}#you{color:#94f4fa}#them{color:#ffac8f}
+#intent{margin:10px 0 8px;border-left:4px solid var(--a);padding:8px 12px;background:#ffc87c14;font-size:.96em}
+#moves button{min-width:0;text-align:left;padding:12px;min-height:78px;border-radius:6px}#moves small{display:block;margin-top:5px;font-weight:500}#moves button:last-child{background:#522839;border-color:#f2ae78}
+@media(max-width:640px){#moves{display:grid;grid-template-columns:1fr 1fr}#moves button{min-height:65px;padding:9px 8px}#loadout label{display:block;flex:1}#loadout select{width:100%;display:block;margin-top:3px}#battle{font-size:13px}}
+/* hand-style */
+#handHelp,#handMission,.handOnly{display:none}
+#handManual{color:#f7f7f6;background:var(--ink);border:1px solid var(--edge);max-height:82vh;max-height:82dvh;max-width:min(94vw,30rem);padding:0 18px 16px;border-radius:20px;overscroll-behavior:contain}
+#handManual:not([open]){display:none}
+#handManual::backdrop{background:#020710db}
+#handManual h2{font-size:1.3rem}
+#handManual .bar{position:sticky;top:0;background:var(--ink);padding:12px 0 8px;border-bottom:1px solid var(--edge);z-index:1}
+#handManual p{font-size:15px;line-height:1.5;margin:12px 0;color:var(--mut)}
+#handManual p:first-of-type{color:var(--a)}
+#handManual button{min-width:56px;min-height:46px}
+canvas:focus-visible{outline-offset:-4px}
+.hand{
+ --vh:100vh;--vh:100dvh;--top:max(5px,env(safe-area-inset-top,0px));--bottom:max(7px,env(safe-area-inset-bottom,0px));
+ --room:calc(var(--vh) - var(--top) - var(--bottom));--gap:clamp(5px,calc((var(--room) - 456px)*.049),14px);
+ --rail:clamp(8px,2.6vw,16px);--touch:clamp(46px,calc(var(--room)*.082),64px);
+ --card:linear-gradient(160deg,#ffffff09,transparent 62%),var(--panel);-webkit-text-size-adjust:100%;
+}
+.hand body{min-height:var(--vh);display:flex;flex-direction:column;padding:var(--top) max(var(--rail),env(safe-area-inset-right,0px)) var(--bottom) max(var(--rail),env(safe-area-inset-left,0px));font-size:clamp(14px,3.8vw,17px);line-height:1.26;overscroll-behavior-y:contain}
+.hand main{width:100%;max-width:510px;padding:0;margin:auto;display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.hand main>*{flex-shrink:0}
+.hand header{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px;align-items:center;margin:0;position:relative}
+.hand header h1{font-size:clamp(19px,5.8vw,29px);line-height:1.08;text-wrap:balance;letter-spacing:-.045em}
+.hand header .kicker,.hand main>details,.hand main>small,.hand #goal,.hand .wideOnly{display:none}
+.hand #handHelp{display:grid;place-content:center;width:44px;height:44px;min-height:44px;font:800 16px/1 system-ui;border-radius:50%;background:#ffffff09;color:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent)}
+.hand #handMission{display:block;font-weight:600;line-height:1.22;font-size:clamp(13px,3.5vw,16px);color:#f3f3f3;margin:0 0 2px}
+.hand :is(.row,.bar){gap:6px;margin:0}
+.hand #hud{gap:2px 7px;margin:0;justify-content:flex-end;align-items:center;font-weight:750;font-size:clamp(12px,3.4vw,15px);line-height:1.22;text-align:right}
+.hand output{letter-spacing:.025em;color:var(--a);font-size:inherit;text-transform:none}
+.hand :is(button,select,input){-webkit-tap-highlight-color:transparent}
+.hand button,.hand select{min-height:var(--touch);padding:6px 8px;font-size:clamp(14px,3.65vw,17px);font-variant-numeric:tabular-nums}
+.hand button:not(.hot):not([aria-pressed=true]){background-image:linear-gradient(175deg,#ffffff0d,transparent 60%)}
+.hand button.hot,.hand button[aria-pressed=true]{box-shadow:inset 0 -3px #0002}
+.hand button:active:not(:disabled){filter:brightness(.86);transform:none}
+.hand select{font-size:16px;min-width:0}
+.hand .board{width:100%;max-width:none;margin:0 auto;isolation:isolate;overflow:hidden;border:0;box-shadow:0 0 0 1px var(--edge),0 9px 24px #0002}
+.hand .board canvas{touch-action:none;-webkit-touch-callout:none}
+.hand #tell{font-weight:640;margin:0;padding:6px 9px;display:flex;align-items:center;justify-content:center;line-height:1.24;min-height:calc(2.48em + 12px);text-align:center;background:#0002;border-radius:10px;color:var(--a);font-size:clamp(13px,3.5vw,16px);text-wrap:pretty}
+.hand #veil{position:fixed;z-index:20;inset:0;padding:var(--top) 12px var(--bottom);background:#01050bd6;backdrop-filter:blur(4px);overscroll-behavior:contain;align-items:safe center}
+.hand #veil>div{width:min(100%,390px);margin:auto;border:1px solid var(--edge);background:var(--card);padding:clamp(16px,5vw,28px);border-radius:22px;box-shadow:0 16px 70px #0009}
+.hand #veil h2{font-size:clamp(23px,6.6vw,32px);line-height:1.12;color:var(--a)}
+.hand #veil p{font-size:16px;line-height:1.4;margin:12px 0 18px}
+.hand #veil button{display:block;width:100%;margin:8px 0 0;min-height:49px;font-size:16px}
+.hand .handOnly{display:block}
+.hand #handSignal{display:flex;align-items:center;justify-content:space-between;gap:5px;font:700 clamp(12px,3.45vw,16px)/1.3 system-ui;font-variant-numeric:tabular-nums;min-height:29px;padding:5px 9px;border-radius:8px;background:#0003}
+.hand #handSignal b{color:var(--a)}.hand #handSignal span{color:var(--b)}
+.hand #handSignal[data-warn=yes] span{color:#ffc09d;text-decoration:underline}
+@media(max-height:605px){.hand #handMission{font-size:12px}.hand #tell{font-size:12.5px}.hand{--gap:5px}}
+@media(max-height:505px){.hand #handMission{display:none}.hand #tell{min-height:32px;padding-block:3px}}
+
+.hand #loadout{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hand #loadout label{display:block;font-size:0;min-width:0}
+.hand #loadout select{display:block;font-size:16px;width:100%;height:var(--touch);padding:4px;min-height:44px;margin:0}
+.hand #battle{font-size:clamp(13px,3.7vw,16px);min-height:20px}
+.hand #intent{background:#ffffff0b;color:#fff1cc;border-left:3px solid var(--a);border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:clamp(12px,3.5vw,16px);min-height:44px;margin:0;padding:5px 9px}
+.hand #intent b,.hand #intent span{display:block}
+.hand #intent span{color:var(--mut);font-size:.96em}
+.hand #intent strong{white-space:nowrap}
+.hand #moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.hand #moves button{padding:7px 8px;font-size:clamp(14px,4vw,18px);min-height:clamp(56px,9.6dvh,85px)}
+.hand #moves button small{margin:4px 0 0;font-weight:600;font-size:clamp(11.5px,3.1vw,14px)}
+.hand #tell{min-height:28px;line-height:1.22;padding:4px 6px;font-size:clamp(12px,3.3vw,16px)}
+.hand .board canvas{margin-top:-3.9%}
+/* /hand-style */
+</style></head>
+<body><main>
+<header><div><div class=kicker>The last duel  /  Simultaneous tactics</div><h1>Akhri Yudh</h1></div><div id=hud><output id=turn></output></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
+<p id=handMission>Defeat your rival within nine exchanges.</p>
+<p id=goal>Defeat the rival in 9 exchanges. You both act at once. Read their next move before spending your stamina.</p>
+<section class=row id=loadout><label>Arena <select id=arena aria-label="Arena"><option>Amber Lake</option><option>Moon Vale</option><option>Storm Crown</option></select></label><label>Element <select id=element aria-label="Element"><option>Flame</option><option>Frost</option><option>Wind</option></select></label></section>
+<div class=board><canvas width=1440 height=621 tabindex="0" role="img" aria-label="Two swords meet on a stone causeway. The blue fighter on the left is yours. Health and stamina are repeated below."></canvas>
+<div id=veil role=dialog aria-labelledby=result aria-describedby=summary hidden><div><h2 id=result></h2><p id=summary></p><button class=hot id=again>Play again</button><button id=alt hidden></button></div></div>
+</div>
+<p id=tell role=status aria-live=polite></p>
+<div class=bar id=battle><span id=you></span><span id=them></span></div><div id=intent></div><section class=row id=moves></section>
+<small>Tap an action or use 1–4 · The first move locks your arena and element.</small>
+<details><summary>How to play &amp; controls</summary><p>Use your own pace. Every exchange is simultaneous. Your opponent’s current and following actions are visible. Empty their health by exchange 9 while staying alive. A double knockout is a draw.</p><p>Strike costs 2 stamina and deals 3. Guard cancels a normal hit and reflects 1, while restoring 1 stamina. Breathe recovers 3 stamina and heals 1. Enemy jabs pierce Guard, and enemy guards reflect Strike. Your stamina cap is 5.</p><p>Each element can be used once. Flame deals 4. Frost heals 3 and deals 2. Wind restores 3 stamina and deals 2. These attacks bypass Guard, but leave you open to retaliation. Healing happens before damage.</p><p>Amber Lake is the easiest arena. Moon Vale and Storm Crown increase the rival’s health. Change your loadout before the first move or after a duel.</p></details>
+</main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Choose an arena and an element before your first move. Check the incoming attack before you act. Guard stops Cut and Heavy, but Jab goes through it.</p></dialog><script>
+'use strict';
+/* hand-start */
+// Portrait controls and desktop share one set of game objects and handlers.
+const handRoot=document.documentElement
+function onPhone(){return innerWidth<=640 && innerWidth<=innerHeight}
+let hand=onPhone()
+handRoot.classList.toggle('hand',hand)
+function handText(id,value){let el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value}
+function handSignal(a,b,warn){
+ if(!hand)return
+ handText('handLeft',a);handText('handRight',b)
+ let el=document.getElementById('handSignal'),s=warn?'yes':'no'
+ if(el.dataset.warn!==s)el.dataset.warn=s
+}
+function lockSheet(){
+ const root=document.querySelector('main'),sheet=document.getElementById('veil')
+ root.inert=hand&&!sheet.hidden
+ if(!sheet.hidden)sheet.setAttribute('aria-modal',String(hand))
+}
+function captureHand(e){
+ try{canvas.setPointerCapture?.(e.pointerId)}catch{}
+}
+function reFocus(group,prior){
+ if(!prior)return
+ const node=group.children[prior-1]
+ const next=node&&!node.disabled?node:group.querySelector('button:enabled')
+ if(next)next.focus({preventScroll:true})
+}
+/* /hand-start */
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),W=960,H=414,TAU=2*Math.PI;
+let c=canvas.getContext('2d');c.scale(1.5,1.5);
+
+// One cached scenic plate per game state. Artwork uses a separate random stream.
+let plateBitmap,plateKey,brushSeed=7
+function brush(){brushSeed=Math.imul(1664525,brushSeed)+1013904223>>>0;return brushSeed/4294967296}
+function oval(color,x,y,a,b,angle=0){c.beginPath();c.ellipse(x,y,a,b,angle,0,TAU);c.fillStyle=color;c.fill()}
+function beam(x,y,a,b,color){c.save();c.translate(x,y);c.scale(a,b);glow(0,0,1,color);c.restore()}
+function diamond(x,y,a,b,color){poly(color,x-a,y,x,y-b,x+a,y,x,y+b)}
+function vignette(amount='#020716a8'){
+ let g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.57)
+ g.addColorStop(0,'#04060c00');g.addColorStop(1,amount);fill(g)
+}
+function plate(key,level,paint){
+ if(!plateBitmap||key!==plateKey){
+  plateBitmap=document.createElement('canvas');plateBitmap.width=canvas.width;plateBitmap.height=canvas.height
+  let mainContext=c;c=plateBitmap.getContext('2d');c.scale(1.5,1.5);brushSeed=892
+  try{
+   paint()
+   const img=c.getImageData(0,0,plateBitmap.width,plateBitmap.height)
+   if(img){
+    const data=img.data
+    for(let p=0;p<data.length;p+=4){
+     const b=(brush()-.5)*level
+     data[p]+=b;data[p+1]+=b;data[p+2]+=b
+    }
+    c.putImageData(img,0,0)
+   }
+   plateKey=key
+  }finally{c=mainContext}
+ }
+ c.drawImage(plateBitmap,0,0,W,H)
+}
+
+const low=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+const cap=(v,min,max)=>Math.max(min,Math.min(max,v))
+function fill(col,x=0,y=0,w=W,h=H){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function rect(col,x,y,w,h,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function circle(col,x,y,r){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function ring(col,x,y,r,width=2){c.lineWidth=width;c.strokeStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+function stroke(col,w,...pts){c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.stroke()}
+function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()}
+function label(s,x,y,size=22,col='white',font='system-ui',align='center'){c.font='bold '+size+'px '+font;c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
+function grad(y1,y2,...cols){let g=c.createLinearGradient(0,y1,0,y2);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');circle(g,x,y,r)}
+function pos(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function say(s){$('tell').textContent=s}
+function clearVeil(){const show=!$('veil').hidden;$('veil').hidden=true;$('alt').hidden=true;lockSheet();if(show)canvas.focus({preventScroll:true})}
+function veil(title,msg,action,fn,other,fn2){$('result').textContent=title;$('summary').textContent=msg;$('again').textContent=action;$('again').onclick=fn;$('alt').hidden=!other;if(other){$('alt').textContent=other;$('alt').onclick=fn2}$('veil').hidden=false;lockSheet();$('again').focus({preventScroll:true})}
+function keys(fn){document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('select,summary,input,textarea')||!$('veil').hidden)return;let k=e.key.toLowerCase();if(k===' '&&e.target.matches?.('button')&&e.target.id!=='shoot')return;if(fn(k,e))e.preventDefault()})}
+
+const enemy=[['Cut',2,'2 damage'],['Heavy',4,'4 damage'],['Guard',0,'reflects Strike'],['Jab',2,'pierces Guard for 2'],['Mend',0,'heals 1']]
+const elements=[['Flame','4 piercing damage'],['Frost','Hit 2 · heal 3'],['Wind','Hit 2 · +3 stamina']]
+const palettes=[['#592448','#f28054','#ffc796','#ffefb0','#301d32'],['#131733','#56589f','#d0a6d1','#dff5ff','#171631'],['#09222d','#176775','#e9ac91','#fbd7ae','#12232c']]
+let zone,el,life,rival,energy,spent,queue,round,playing,maxHP,enemyMax,lastMove,pose,ended
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function plan(){return [0,...shuffle([2,1,3,4]),...shuffle([1,3,0,2])]}
+function setup(retry=false){
+ clearVeil();zone=$('arena').selectedIndex;el=$('element').selectedIndex;round=0;spent=ended=false
+ maxHP=zone===2?7:8;enemyMax=[11,13,14][zone];life=maxHP;rival=enemyMax;energy=3
+ if(!retry||!queue)queue=plan()
+ lastMove=pose=-1
+ $('arena').disabled=$('element').disabled=false
+ say(['Amber Lake · Your first opponent.','Moon Vale · Two extra rival health.','Storm Crown · Seven health against fourteen.'][zone])
+ render()
+}
+function mountain(x,y,s,shade,face){
+ poly(shade,x-190*s,y+160*s,x-75*s,y+62*s,x-30*s,y+40*s,x,y,x+33*s,y+38*s,x+160*s,y+160*s)
+ poly(face,x,y,x+33*s,y+38*s,x+160*s,y+160*s,x+38*s,y+61*s,x+46*s,y+91*s,x+5*s,y+33*s,x-18*s,y+69*s)
+}
+
+function temple(x,y,size,col,light){
+ c.save();c.translate(x,y);c.scale(size,size)
+ fill(col,-20,-45,40,69)
+ for(let i=0;i<3;i++){
+  let base=-26*i-25,w=38-i*8
+  fill(col,-w*.51,base-24,w*1.02,27)
+  poly(col,-w,base+3,-w*.75,base+5,-w*.22,base-9,0,base-27,w*.22,base-9,w*.75,base+5,w,base+3,w*.86,base+11,-w*.86,base+11)
+  stroke(light+'c4',1.5,-w,base+3,-w*.75,base+5,-w*.2,base-9)
+  for(let j=-1;j<2;j++)fill(light,8*j,base+12,3,6)
+ }
+ stroke(col,3,0,-87,0,-124);circle(light,0,-124,2.5)
+ c.restore()
+}
+function scene(){
+ plate(zone,11,()=>{
+ const [top,mid,base,sun,shade]=palettes[zone]
+ fill(grad(0,260,top,mid,base,sun))
+ for(let i=0;i<345;i++){
+  let x=brush()*W,y=brush()*206
+  circle('#fff1de88',x,y,brush()*.95)
+ }
+ glow(480,171,319,sun+'eb')
+ for(let i=0;i<56;i++){
+  let a=TAU*brush()
+  poly(sun+'1c',480,181,480+Math.cos(a)*410,181+Math.sin(a)*410,480+Math.cos(a+.02)*410,181+Math.sin(a+.02)*410)
+ }
+ circle(grad(75,280,'#fffde2',sun,base),480,176,95)
+ for(let i=0;i<52;i++){
+  let x=brush()*W,y=74+brush()*135,w=brush()*175+32
+  oval(mid+'35',x,y,w,brush()*4)
+  oval(sun+'64',x+31,y+2,w,.8)
+ }
+ for(let j=0;j<4;j++){
+  let col=[mid+'96',shade+'52',shade+'a5',shade][j]
+  for(let x=-30;x<W+64;x+=41){
+   let height=248-(Math.abs(x-480)/510*(130-j*19)+30*brush()+41-j*13)
+   let ridge=[x-116,258]
+   for(let i=-8;i<8;i++)ridge.push(x+i*13,height+Math.abs(i)*(6+brush()*3)+brush()*9)
+   ridge.push(x+127,258)
+   poly(col,...ridge)
+   poly(base+'35',x,height,x-13,height+21,x-25,height+23,x-57,height+56,x-10,height+30)
+  }
+  beam(480,237,W,37-j*3,sun+'7c')
+ }
+ temple(399,225,.61,shade+'e9',sun);temple(550,232,.4,shade,base)
+ temple(763,196,.68,shade,base);temple(155,184,.65,shade,sun)
+ glow(510,185,168,sun+'7d')
+ for(let x=0;x<W;x+=12){
+  let h=Math.max(0,Math.abs(x-480)*.19+brush()*28-32)
+  poly(shade+'d1',x-22,242,x,242-h,x+23,242)
+  if(brush()<.5)circle(sun,x,238-brush()*7,1.3)
+ }
+ fill(grad(242,418,mid,shade,top),0,242,W,176)
+ beam(480,258,297,132,sun+'cb')
+ for(let i=0;i<1260;i++){
+  let y=242+brush()*176,x=i%2?brush()*W:480+(brush()-.5)*Math.sqrt(y-240)*32
+  let col=Math.abs(480-x)<99+38*brush()?sun+'ad':brush()<.45?base+'5c':shade+'58'
+  stroke(col,.6+brush()*2,x,y,x+3+brush()*39,y)
+ }
+ for(let side of [-1,1]){
+  c.save();c.translate(480,0);c.scale(side,1)
+  for(let i=0;i<9;i++){
+   let x=309+brush()*171,h=brush()*120+55
+   stroke('#211329',6,x,264,x-16,260-h)
+   for(let j=0;j<12;j++){
+    let t=261-h+j*8
+    poly('#1c1126',x-26-j*2,t+24,x-17,t-11,x+j*3,t+20,x-16,t+14)
+   }
+  }
+  fill(grad(65,303,'#120d23','#391d30','#110e20'),414,35,31,303)
+  stroke(mid,2,414,92,414,314)
+  for(let x of [419,437])stroke('#0e0d21',3,x,51,x,303)
+  fill('#190f23',333,100,147,13)
+  poly('#180f23',272,48,480,39,480,77,301,79)
+  stroke(base,2,301,78,480,77)
+  for(let i=0;i<12;i++)fill('#221227',302+i*15,77,10,12)
+  for(let [x,y,z] of [[371,151,1],[330,123,.69],[455,207,.68]]){
+   c.save();c.translate(x,y);c.scale(z,z)
+   stroke('#160f24',3,0,-102,0,27)
+   glow(0,0,70,'#ff8a35e6');rect(grad(-20,25,'#b42923','#ffb33d','#ffe983','#c33825'),-14,-23,28,46,12)
+   for(let i=-16;i<=16;i+=7)stroke('#9b2b2d90',1,-14,i,14,i)
+   for(let yy of [-23,21])rect('#301126',-11,yy,22,5,1)
+   stroke('#b5262a',3,0,26,0,48);diamond(0,39,5,6,'#ffe979')
+   c.restore()
+  }
+  c.restore()
+ }
+ fill('#110d20',0,313,W,33)
+ for(let i=0;i<15;i++){
+  fill(grad(317,338,'#7d3940','#352032','#211426'),64*i,318,63,22)
+  if(i%4===1){
+   poly('#151022',64*i-25,338,64*i+77,338,64*i+54,367,64*i+48,414,64*i+16,414,64*i+7,367)
+   stroke(mid+'9e',2,64*i-20,345,64*i+5,369,64*i+14,414)
+  }
+ }
+ stroke(base,2,0,314,960,314)
+ for(let i=0;i<120;i++){
+  let x=brush()*W,y=brush()*H
+  oval(i%3?base+'bc':sun,x,y,brush()*4+.5,brush()*1.6,brush()*3)
+ }
+ vignette('#0b071b97')
+ })
+}
+function fighter(side,move){
+ let col=side?'#fd8f62':'#72e6fc',ink='#0e0d1c',s=side?-1:1
+ const striking=side?[0,1,3].includes(move):[0,3].includes(move),guard=side?move===2:move===1
+ let x=(side?678:282)+(striking&&!low?61*s:0)
+ c.save();c.translate(x,311);c.scale(s,1)
+ // Legs, tunic and shoulder armor
+ stroke(ink,24,-7,-65,-39,-30,-52,-3);stroke(ink,12,-55,-3,-66,-3)
+ stroke(ink,24,14,-65,43,-50,54,-4);stroke(ink,12,54,-4,72,-4)
+ poly('#141120',-50,-43,-24,-87,-28,-121,6,-138,28,-113,19,-83,45,-44,-3,-41)
+ poly(side?'#773347':'#22556c',-26,-109,-39,-48,0,-52,20,-74,-4,-76)
+ poly(ink,-27,-117,-3,-134,15,-125,-7,-97,-33,-98)
+ stroke(col,5,-24,-84,18,-86);stroke(col,3,-9,-106,9,-88)
+
+ poly(ink,-26,-90,-70,-42,-109,-32,-52,-34,-18,-57)
+ stroke(col,2,-21,-76,-52,-40,-92,-33)
+ for(let k=0;k<4;k++){
+  let y=-80+k*8
+  stroke('#0c0c15',6,-22,y,4,y+4,24,y)
+  stroke(k%2?'#b08356':col,1,-22,y-3,3,y,25,y-4)
+ }
+ poly('#ffca85',-4,-79,0,-85,6,-79,0,-73)
+ stroke('#ffe9b5',2,38,-56,47,-51,60,-12)
+ stroke(col,2,-34,-35,-52,-12)
+ // Head, scarf, sash and sword
+ circle(ink,7,-147,20);circle(ink,-7,-166,9)
+ poly(ink,13,-158,31,-142,20,-139,16,-126)
+ stroke(col,4,13,-151,26,-153)
+ poly(col,-8,-129,-60,-142,-110,-131,-89,-141,-148,-157,-81,-153,-38,-158,11,-136)
+ poly('#130f21',-9,-137,-69,-150,-101,-136,-77,-147,-57,-141)
+ stroke('#ffedb5',2,0,-160,20,-163,26,-153)
+ stroke('#cca55b',3,-19,-136,10,-126,16,-133)
+ stroke(ink,12,-3,-112,18,-94,50,-108)
+ stroke(ink,11,18,-109,33,-96,54,-108)
+ let tx=striking?162:guard?37:139,ty=striking?-94:guard?-222:-184
+ stroke('#361622',9,36,-105,66,-111);stroke(col,4,63,-124,69,-96)
+ stroke(ink,10,66,-111,tx,ty);stroke('#f5efde',6,66,-113,tx,ty);stroke(col,2,67,-109,tx,ty+2)
+ diamond(66,-110,6,7,'#ffc86c')
+ stroke('#ffdea5',2,41,-99,55,-103,49,-110)
+ beam(tx,ty,40,5,col+'db')
+ glow(tx,ty,15,col+'cc')
+ if(guard){ring(col,38,-112,72,4);circle(col+'2a',38,-112,71)}
+ if(!side&&move===3){let fx=['#ff984a','#bef8ff','#8dffc5'][el];glow(152,-96,105,fx+'dd');for(let i=1;i<=5;i++)stroke(fx,4,125,-118+i*6,182+i*9,-131+14*i)}
+ if((side&&move===4)||(!side&&move===2))glow(0,-100,64,'#95ffcfaa')
+ c.restore()
+}
+function draw(){
+ scene();fighter(0,lastMove);fighter(1,pose)
+ fill('#090819a8',0,0,W,70)
+ for(let i=0;i<2;i++){
+  let col=i?'#ffae85':'#9bf4ff',x=i?564:27,m=i?enemyMax:maxHP,n=i?rival:life
+  label((i?'RIVAL':'YOU')+'    '+n+' / '+m,i?934:26,22,22,col,'monospace',i?'right':'left')
+  for(let j=0;j<m;j++)rect((i?m-j-1:j)<n?col:'#564459',x+j*369/m,42,369/m-3,13,2)
+ }
+ for(let j=0;j<5;j++)poly(j<energy?'#ffe2a1':'#76627c',420+j*30,21,430+j*30,35,420+j*30,49,410+j*30,35)
+}
+function render(){
+ draw()
+ $('turn').textContent='Exchange '+Math.min(9,round+1)+' / 9'
+ $('you').textContent='You '+life+' HP   ·   '+energy+'/5 stamina'
+ $('them').textContent='Rival '+rival+' HP'
+ const enemyMove=enemy[queue[round]],next=enemy[queue[round+1]]
+ $('intent').textContent=ended?'Duel concluded':('Incoming · '+enemyMove[0]+' ('+enemyMove[2]+')'+(next?'    /    Next · '+next[0]:'    /    Last exchange'))
+ if(hand&&!ended){
+   $('intent').innerHTML='<div><b>Incoming · '+enemyMove[0]+'</b><span>'+enemyMove[2]+'</span></div><strong>'+(next?'Next · '+next[0]:'Last exchange')+'</strong>'
+ }
+ const moves=[['Strike','Hit 3 · costs 2'],['Guard','Counter 1 · +1 stamina'],['Breathe','Heal 1 · +3 stamina'],elements[el]]
+ moves.forEach(([name,hint],i)=>{
+  let b=$('m'+i);b.innerHTML='<b>'+(i+1)+' · '+name+'</b><small>'+(i===3?spent?'Spent':hand?['Pierce 4 · once','Hit 2, heal 3 · once','Hit 2, +3 energy · once'][el]:hint+' · once':hand?['Hit 3 · costs 2','Reflect 1 · gain 1','Heal 1 · gain 3'][i]:hint)+'</small>'
+  b.disabled=ended||i===0&&energy<2||i===3&&spent
+ })
+}
+function play(i){
+ if(ended||$('m'+i).disabled)return
+ $('arena').disabled=$('element').disabled=true
+ let foe=queue[round],out=0,incoming=enemy[foe][1],heal=0
+ if(i===0){energy-=2;if(foe===2)incoming++;else out=3}
+ if(i===1){energy++;if(foe===0||foe===1){incoming=0;out=1}}
+ if(i===2){energy+=3;heal=1}
+ if(i===3){spent=true;out=el?2:4;if(el===1)heal=3;if(el===2)energy+=3}
+ energy=Math.min(5,energy)
+ let extra=foe===4&&rival<enemyMax?1:0
+ rival=Math.max(0,rival+extra-out)
+ let hp=life;life=Math.max(0,Math.min(maxHP,life+heal)-incoming)
+ lastMove=i;pose=foe;round++
+ say(enemy[foe][0]+' · You '+(life>hp?'+':'')+(life-hp)+' HP. Rival '+(extra-out>0?'+':'')+(extra-out)+' HP.')
+ ended=!life||!rival||round===9
+ render()
+ if(!ended&&$('m'+i).disabled&&document.activeElement===$('m'+i))canvas.focus({preventScroll:true})
+ if(ended){
+  const title=!life&&!rival?'Double knockout':!rival?'Duel won':!life?'You fell':'Time ran out'
+  const s=$('arena').value+' · '+round+' exchanges. You '+life+' HP, rival '+rival+' HP.'
+  veil(title,s,'Retry pattern',()=>setup(true),'New duel',()=>setup())
+ }
+}
+for(let j=0;j<4;j++){let b=document.createElement('button');b.id='m'+j;b.onclick=()=>play(j);$('moves').append(b)}
+$('arena').onchange=()=>{setup();canvas.focus({preventScroll:true})}
+$('element').onchange=()=>{setup(true);canvas.focus({preventScroll:true})}
+keys((k,e)=>{if(!e.repeat&&/^[1-4]$/.test(k)){play(+k-1);return true}})
+setup()
+
+/* hand-end */
+;(()=>{
+ const doc=document,main=doc.querySelector('main'),board=doc.querySelector('.board')
+ const modal=$('handManual'),guide=$('handHelp'),sheet=$('veil')
+ const baseTitle=doc.querySelector('h1'),longTitle=baseTitle.textContent
+ const help=doc.querySelector('details')
+ for(let p of help.querySelectorAll('p'))modal.append(p.cloneNode(true))
+ guide.onclick=()=>{
+
+   if(typeof modal.showModal==='function')modal.showModal()
+   else modal.setAttribute('open','')
+   modal.scrollTop=0
+   $('handClose').focus({preventScroll:true})
+ }
+ const back=()=>{if(typeof modal.close==='function')modal.close();else modal.removeAttribute('open');focusBack()}
+ function focusBack(){let el=!sheet.hidden?$('again'):hand?guide:canvas;el.focus({preventScroll:true})}
+ $('handClose').onclick=back
+ modal.addEventListener('close',focusBack)
+ doc.addEventListener('keydown',e=>{
+   if(modal.hasAttribute('open')){
+     e.stopImmediatePropagation()
+     if(e.key==='Escape'){e.preventDefault();back()}
+     return
+   }
+   if(!sheet.hidden&&hand&&e.key==='Tab'){
+     e.preventDefault()
+     let b=$('again')
+     if($('alt').hidden||doc.activeElement!==b)b.focus({preventScroll:true})
+     else $('alt').focus({preventScroll:true})
+   }
+ },true)
+ canvas.addEventListener('pointerdown',e=>{
+   if(!sheet.hidden||modal.hasAttribute('open')||e.isPrimary===false||e.button>0){e.stopImmediatePropagation();return}
+   if(hand)canvas.focus({preventScroll:true})
+ },true)
+
+ function adapt(redraw){
+   const rotated=hand!==onPhone()
+   hand=onPhone()
+   handRoot.classList.toggle('hand',hand)
+   let height=innerHeight
+   if(window.visualViewport&&Math.abs(window.visualViewport.scale-1)<.01)height=Math.min(height,Math.round(window.visualViewport.height))
+   if(hand)handRoot.style.setProperty('--vh',height+'px')
+   else handRoot.style.removeProperty('--vh')
+   baseTitle.textContent=hand?'Akhri Yudh':longTitle
+   if(sheet.parentElement!==(hand?doc.body:board))(hand?doc.body:board).append(sheet)
+   lockSheet()
+   if(!sheet.hidden)$('again').focus({preventScroll:true})
+
+   if(redraw&&rotated){plateKey=null;render()}
+ }
+ let pending=false
+ function resize(){
+   if(pending)return
+   pending=true
+   requestAnimationFrame(()=>{pending=false;adapt(true)})
+ }
+ window.addEventListener('resize',resize)
+ window.visualViewport?.addEventListener('resize',resize)
+ adapt(false)
+})()
+/* /hand-end */
+</script></body></html>

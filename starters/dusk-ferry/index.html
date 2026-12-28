@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dusk Ferry</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--glow:#ffcb82;--cream:#fff3db;--teal:#aef6d2;--ink:#0e1c2a}
+body{margin:0;font:500 16px/1.35 system-ui,sans-serif;color:var(--cream);background:radial-gradient(ellipse at top,#532f54,transparent 64%),linear-gradient(#1d1937,#0a1d2b);min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+main{width:min(100%,480px);padding: max(9px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));height:100vh;height:100dvh;min-height:436px;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.3dvh,14px)}
+header,.stats,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+h1{font:italic bold clamp(30px,9vw,44px)/1 Georgia,serif;letter-spacing:-.045em;margin:0}
+small{font:700 11px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.15em;color:var(--glow)}
+header span{white-space:nowrap}
+.stats{font-variant-numeric:tabular-nums;font-size:14px;color:#efd9e5}
+strong{color:var(--teal)}
+.scene{position:relative;width:100%;aspect-ratio:540/638;min-height:120px;flex:0 1 auto}
+canvas{position:absolute;inset:0;width:auto;height:100%;max-width:100%;margin:auto;border-radius:24px;box-shadow:0 0 0 1px #fbdcab4d,0 10px 26px #07102166;touch-action:none}
+button{font:750 clamp(14px,4vw,17px)/1.15 system-ui;border:1px solid #ffffff40;color:inherit;background:#ffffff0d;border-radius:14px;min-height:48px;cursor:pointer;touch-action:manipulation;padding:9px 12px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+[hidden]{display:none!important}
+#pause{min-width:84px}
+nav{width:100%;gap:7px}
+nav button{flex:1;min-height:clamp(52px,8dvh,68px);padding-inline:3px}
+nav button[aria-pressed=true],#main{color:#1d2130;background:var(--glow);border-color:transparent;box-shadow:inset 0 -3px #a6573844}
+button:active:not(:disabled){box-shadow:inset 0 0 0 3px #fff9}
+#message{margin:0;min-height:2.65em;display:grid;place-items:center;font-size:clamp(14px,3.8vw,17px);text-align:center;text-wrap:balance}
+footer{font-size:13px;color:#d7c7d4;min-height:44px}
+label{display:flex;gap:7px;align-items:center;min-height:44px;cursor:pointer}
+input{accent-color:var(--glow);width:20px;height:20px;margin:0}
+#route{font-variant-numeric:tabular-nums}
+@media(max-height:585px){header small{display:none}main{gap:5px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>The night crossing</small><h1>Dusk Ferry</h1></div><button id="pause" hidden>Pause</button><span id="mark" aria-hidden="true">✦　☾</span></header>
+<div class="stats"><span>Lanterns <strong id="count">0 / 8</strong></span><span id="progress">Buoy 1 of 12</span><span id="time">24 s</span></div>
+<div class="scene"><canvas id="sea" width="540" height="638" tabindex="0" aria-label="Three water channels with a ferry. Choose left, centre or right." aria-describedby="message"></canvas></div>
+<p id="message" role="status"></p>
+<nav id="sail" aria-label="Pick a channel" hidden>
+ <button data-lane="0">← Left</button><button data-lane="1">Centre</button><button data-lane="2">Right →</button>
+</nav>
+<nav id="menu" aria-label="Crossing controls"><button id="main">Cast off</button><button id="watch" hidden>Watch run</button><button id="fresh">New route</button></nav>
+<footer><label><input id="calm" type="checkbox">Less motion</label><span id="route"></span></footer>
+</main>
+<script>
+'use strict'
+// BEGIN KIT
+// replay.mjs
+// Integer commands are sampled on simulation ticks, never animation timestamps.
+const UINT_MAX = 0xffffffff;
+function checkSeed(value) {
+  if (!Number.isInteger(value) || value < 0 || value > UINT_MAX) {
+    throw new RangeError('Expected an unsigned 32-bit seed');
+  }
+  return value;
+}
+
+function seeded(seed) {
+  let state = checkSeed(seed);
+  // Same recurrence as the early-edition test harness. One stream per concern.
+  return function next() {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+function recordRun(seed) {
+  checkSeed(seed);
+  const commands = [];
+  return {
+    push(tick, command) {
+      if (!Number.isSafeInteger(tick) || tick < 0 || tick < (commands.at(-1)?.[0] ?? 0)) {
+        throw new RangeError('Expected nondecreasing, nonnegative ticks');
+      }
+      if (!Number.isSafeInteger(command)) throw new TypeError('Expected an integer command');
+      if (commands.length >= 65536) throw new RangeError('Run is full');
+      commands.push([tick, command]);
+    },
+    snapshot() {
+      return {format: 1, seed, commands: commands.map(pair => pair.slice())};
+    }
+  };
+}
+
+function readRun(run) {
+  if (run?.format !== 1 || !Array.isArray(run.commands) || run.commands.length > 65536) {
+    throw new TypeError('Invalid run');
+  }
+  const validator = recordRun(run.seed);
+  const steps = new Map();
+  for (const pair of run.commands) {
+    if (!Array.isArray(pair) || pair.length !== 2) throw new TypeError('Invalid command');
+    const [tick, value] = pair;
+    validator.push(tick, value);
+    if (!steps.has(tick)) steps.set(tick, []);
+    steps.get(tick).push(value);
+  }
+  return {seed: run.seed, at: tick => steps.get(tick)?.slice() ?? []};
+}
+
+// clock.mjs
+// Fixed updates, one paint per frame. No hidden-tab debt or duplicate loops.
+function fixedClock({
+  step, paint, hz = 60, maxSteps = 8,
+  request = fn => requestAnimationFrame(fn),
+  cancel = id => cancelAnimationFrame(id)
+}) {
+  if (!Number.isSafeInteger(hz) || hz < 1 || !Number.isSafeInteger(maxSteps) || maxSteps < 1) {
+    throw new RangeError('Expected a positive integer frequency and catch-up limit');
+  }
+  let running = false, tick = 0, last = null, due = 0, pending = null, generation = 0;
+  function schedule() {
+    const epoch = generation;
+    pending = request(now => {
+      if (!running || generation !== epoch) return;
+      pending = null;
+      if (last !== null) due = Math.min(maxSteps, due + Math.max(0, now - last) * hz / 1000);
+      last = now;
+      while (running && due >= 1 - 1e-9) {
+        due = Math.max(0, due - 1);
+        const more = step(tick++, 1 / hz);
+        if (generation !== epoch) return;
+        if (more === false) { pause(); break; }
+      }
+      paint(tick);
+      if (running && generation === epoch) schedule();
+    });
+  }
+  function pause() {
+    running = false;
+    generation++;
+    if (pending !== null) cancel(pending);
+    pending = null;
+    last = null;
+  }
+  return {
+    get tick() { return tick; },
+    get running() { return running; },
+    resume() {
+      if (running) return;
+      running = true;
+      schedule();
+    },
+    pause,
+    reset() {
+      pause();
+      tick = 0;
+      due = 0;
+    }
+  };
+}
+
+// pointer.mjs
+// The angle is the clockwise CSS rotation of the rendered canvas in degrees.
+function canvasPoint(event, rect, width, height, angle = 0) {
+  if (!Number.isInteger(angle) || angle % 90 !== 0) {
+    throw new RangeError('Only quarter turns are supported');
+  }
+  const {left, top, width: w, height: h} = rect;
+  if (![left, top, w, h, width, height, event.clientX, event.clientY].every(Number.isFinite)
+      || Math.min(w, h, width, height) <= 0) return null;
+  const u = (event.clientX - left) / w;
+  const v = (event.clientY - top) / h;
+  const [x, y] = [[u,v], [v,1-u], [1-u,1-v], [1-v,u]][((angle / 90) % 4 + 4) % 4];
+  const clamp = t => Math.min(1, Math.max(0, t));
+  return {x: clamp(x) * width, y: clamp(y) * height, inside: u >= 0 && u <= 1 && v >= 0 && v <= 1};
+}
+
+function bindPointer(element, {
+  width = element.width, height = element.height, angle = 0,
+  start, move, end, cancel
+}) {
+  let owner = null;
+  const point = event => canvasPoint(event, element.getBoundingClientRect(), width, height,
+    typeof angle === 'function' ? angle() : angle);
+  function finish(p) {
+    if (owner === null) return;
+    const id = owner;
+    owner = null; // release may synchronously report lost capture
+    try { element.releasePointerCapture?.(id); } catch { /* already released */ }
+    if (p) end?.(p);
+    else cancel?.();
+  }
+  const events = {
+    pointerdown(event) {
+      if (owner !== null || event.button !== 0) return;
+      const p = point(event);
+      if (!p?.inside) return;
+      owner = event.pointerId;
+      event.preventDefault();
+      try { element.setPointerCapture?.(owner); } catch { /* detached target */ }
+      start?.(p);
+    },
+    pointermove(event) {
+      if (event.pointerId !== owner) return;
+      const p = point(event);
+      if (p) move?.(p);
+      else finish();
+    },
+    pointerup(event) {
+      if (event.pointerId === owner) finish(point(event));
+    },
+    pointercancel(event) {
+      if (event.pointerId === owner) finish();
+    },
+    lostpointercapture(event) {
+      if (event.pointerId === owner) finish();
+    },
+    pointerleave(event) {
+      if (event.pointerId === owner && !element.hasPointerCapture?.(owner)) finish();
+    }
+  };
+  for (const [type, fn] of Object.entries(events)) element.addEventListener(type, fn);
+  return {
+    cancel: () => finish(),
+    destroy() {
+      for (const [type, fn] of Object.entries(events)) element.removeEventListener(type, fn);
+      finish();
+    }
+  };
+}
+
+// ../starters/dusk-ferry/rules.mjs
+// Three channels and twelve crossings. Only the simulation owns these values.
+const interval = 120;
+const goal = 8;
+
+function course(random) {
+  const route = [];
+  let next = Math.floor(random() * 3);
+  for (let i = 0; i < 12; i++) {
+    route.push(next);
+    next = (next + 1 + Math.floor(random() * 2)) % 3;
+  }
+  return {route, target: 1, x: 150, passed: 0, caught: 0, lastHit: null};
+}
+
+function cross(state, tick, command) {
+  if (state.passed === state.route.length) return false;
+  if (Number.isInteger(command) && command >= 0 && command <= 2) state.target = command;
+  const delta = state.target * 150 - state.x;
+  state.x += Math.max(-9, Math.min(9, delta));
+  if ((tick + 1) % interval === 0) {
+    state.lastHit = Math.abs(state.x - state.route[state.passed] * 150) <= 48;
+    if (state.lastHit) state.caught++;
+    state.passed++;
+  }
+  return state.passed < state.route.length;
+}
+// END KIT
+
+const $ = id => document.getElementById(id);
+const sea = $('sea'), g = sea.getContext('2d'), tau = Math.PI * 2;
+const controls = Array.from(document.querySelectorAll('[data-lane]'));
+const names = ['Left','Centre','Right'];
+let seed = 417, state = course(seeded(seed)), phase = 'ready';
+let active, saved, replay, queued, report = '';
+const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+$('calm').checked = !!motion?.matches;
+const clock = fixedClock({step: update, paint: render});
+
+function update(tick) {
+  const cmd = replay ? replay.at(tick)[0] : queued;
+  queued = undefined;
+  if (!replay && cmd !== undefined) active.push(tick,cmd);
+  const next = cross(state,tick,cmd);
+  if (!next) {
+    if (!replay) saved = active.snapshot();
+    phase = 'done';
+    menu();
+    $('main').focus({preventScroll:true});
+  }
+  return next;
+}
+
+function menu() {
+  const live = phase === 'live', paused = phase === 'paused', done = phase === 'done';
+  $('pause').hidden = !live;
+  $('mark').hidden = live;
+  $('menu').hidden = live;
+  $('sail').hidden = !live;
+  $('watch').hidden = !done;
+  $('fresh').hidden = paused;
+  $('main').textContent = paused ? 'Resume' : done ? 'Try again' : 'Cast off';
+  controls.forEach(b => b.disabled = !!replay);
+}
+
+function start(watch) {
+  if (phase === 'live') return;
+  if (phase !== 'paused') {
+    replay = watch ? readRun(saved) : null;
+    active = recordRun(seed);
+    clock.reset();
+    state = course(seeded(seed));
+    queued = undefined;
+  }
+  phase = 'live';
+  menu();
+  render(clock.tick);
+  sea.focus({preventScroll:true});
+  clock.resume();
+}
+function pause() {
+  if (phase !== 'live') return;
+  clock.pause();
+  pointer.cancel();
+  queued = undefined;
+  phase = 'paused';
+  menu();
+  render(clock.tick);
+  $('main').focus({preventScroll:true});
+}
+function steer(lane) {
+  if (phase === 'live' && !replay) queued = Math.min(2,Math.max(0,lane));
+}
+function aim(p) { steer(Math.floor((p.x-45)/150)); }
+const pointer = bindPointer(sea,{start:aim,move:aim});
+controls.forEach((b,i) => b.onclick = () => steer(i));
+$('main').onclick = () => start(false);
+$('watch').onclick = () => start(true);
+$('pause').onclick = pause;
+$('fresh').onclick = () => {
+  seed = (seed + 1) >>> 0;
+  state = course(seeded(seed));
+  clock.reset();
+  saved = replay = null;
+  phase = 'ready';
+  menu();
+  render(0);
+};
+document.addEventListener('keydown',event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  const k = event.key.toLowerCase();
+  if (k === 'p' || k === 'escape') {
+    if (phase === 'paused') start(false);
+    else pause();
+  } else if (phase === 'live') {
+    if (['1','2','3'].includes(k)) steer(Number(k)-1);
+    if (k === 'arrowleft' || k === 'arrowright') {
+      event.preventDefault();
+      steer((queued ?? state.target) + (k === 'arrowleft' ? -1 : 1));
+    }
+  }
+});
+window.addEventListener('blur',pause);
+document.addEventListener('visibilitychange',() => { if(document.hidden) pause(); });
+$('calm').onchange = () => render(clock.tick);
+motion?.addEventListener?.('change',e => { $('calm').checked=e.matches; render(clock.tick); });
+
+function rect(x,y,w,h,color) { g.fillStyle=color; g.fillRect(x,y,w,h); }
+function oval(x,y,w,h,color) {
+  g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fillStyle=color;g.fill();
+}
+function path(color,...xy) {
+  g.beginPath();g.moveTo(xy[0],xy[1]);
+  for(let i=2;i<xy.length;i+=2)g.lineTo(xy[i],xy[i+1]);
+  g.closePath();g.fillStyle=color;g.fill();
+}
+function wash(y1,y2,...colors) {
+  const a=g.createLinearGradient(0,y1,0,y2);
+  colors.forEach((col,i)=>a.addColorStop(i/(colors.length-1),col));
+  return a;
+}
+function glow(x,y,r,color) {
+  const a=g.createRadialGradient(x,y,0,x,y,r);
+  a.addColorStop(0,color);a.addColorStop(1,color.slice(0,7)+'00');
+  rect(x-r,y-r,2*r,2*r,a);
+}
+function words(str,x,y,px,color) {
+  g.textAlign='center'; g.textBaseline='middle';g.font='bold '+px+'px system-ui,sans-serif';
+  g.fillStyle=color;g.fillText(str,x,y);
+}
+
+// The cached view consumes its own stream. Adding stars cannot move a lantern.
+const view = document.createElement('canvas');
+view.width=540;view.height=638;
+function backdrop() {
+  const random=seeded(8402);
+  rect(0,0,540,215,wash(0,215,'#2b2055','#a64d75','#ffa265','#ffe7a2'));
+  for(let i=0;i<112;i++)oval(random()*540,random()*115,1.4,1.4,'#fff0cc8d');
+  glow(350,115,153,'#ffd769c5');oval(350,115,57,57,'#fff1b5');
+  for(let i=0;i<33;i++)rect(random()*510,100+random()*65,20+random()*106,2+random()*4,'#ffb27665');
+  for(let i=0;i<3;i++){
+    const y=83+15*i,x=200-31*i;
+    path('#401d40',x-13,y-4,x,y,x+14,y-5,x,y+4);
+  }
+  for(let layer=0;layer<3;layer++){
+    const y=151+layer*26, color=['#b46270','#774663','#422e50'][layer];
+    for(let i=0;i<26;i++){
+      const x=random()*620-45,h=random()*48+Math.abs(x-320)*.12;
+      path(color,x-100,y+28,x,y-h,x+89,y+26);
+    }
+  }
+  path('#202742',0,110,54,142,88,131,172,190,223,214,0,249);
+  path('#202742',540,136,483,149,439,184,367,211,540,244);
+  for(let i=0;i<26;i++){
+    const x=random()*142,y=135+.48*x;
+    path('#202742',x-8,y+11,x,y-14-random()*28,x+9,y+11);
+  }
+  path('#fff1ca',109,170,120,89,136,89,148,175);
+  path('#e0674e',114,130,140,122,143,141,111,149);
+  rect(119,76,19,18,'#ffe073');rect(113,92,31,5,'#392448');
+  path('#362541',108,76,128,60,149,76);glow(128,83,46,'#ffe87ed9');
+  rect(0,207,540,431,wash(207,638,'#cd7674','#48608a','#174963','#092941'));
+  for(let i=0;i<820;i++){
+    const t=random(),x=random()*540,y=207+t*431,k=4+random()*38;
+    rect(x,y,k,1+2*t,Math.abs(x-330)<random()*66*(1-t)+19?'#ffce8e68':'#bddde437');
+  }
+  for(const x of [195,345])for(let y=245;y<640;y+=33)rect(x-1,y,2,14,'#f4debb48');
+  for(let i=0;i<3;i++){
+    const x=120+150*i;
+    oval(x,532,65,22,'#082d438a');
+    oval(x,531,58,16,'#0c3751');
+    oval(x,531,53,13,'#22627b');
+  }
+  view.getContext('2d').drawImage(sea,0,0);
+}
+
+function lantern(x,y,s) {
+  g.save();g.translate(x,y);g.scale(s,s);
+  glow(0,0,85,'#ffbe3fa6');
+  oval(0,37,40,8,'#ffd36364');
+  oval(0,0,28,32,'#783440');oval(0,0,24,29,'#ff9e45');
+  oval(0,0,16,29,'#ffd978');oval(0,0,9,29,'#fff8ce');
+  rect(-14,-32,28,7,'#563443');rect(-14,25,28,7,'#563443');
+  rect(-1,31,2,12,'#ffd98a');oval(0,45,3,4,'#ff8059');g.restore();
+}
+function vessel(x,t) {
+  g.save();g.translate(x,531);
+  for(let i=0;i<6;i++){
+    const f=(i/6+t)%1;
+    oval(0,15+91*f,32+32*f,3,'#c3ffef70');
+  }
+  oval(0,8,57,15,'#071d38c0');
+  path('#f7795e',-58,-8,60,-8,39,14,-34,14);
+  path('#542e47',-46,4,49,4,37,16,-34,16);
+  rect(-4,-95,5,91,'#312439');
+  path('#ffefd1',-9,-85,-9,-16,-51,-16);
+  path('#ffbc7e',7,-75,51,-17,7,-17);
+  path('#bfeedd',-3,-96,27,-87,-3,-80);
+  rect(-52,-9,106,5,'#ffe7a2');g.restore();
+}
+function render(tick) {
+  const moving=phase==='live', i=state.passed, calm=$('calm').checked;
+  const progress=tick%interval/interval;
+  g.drawImage(view,0,0);
+  if(i<12){
+    const x=120+state.route[i]*150;
+    rect(x-65,219,130,321,wash(219,540,'#ffdc8f00','#ffdc8f24'));
+    lantern(x,calm?338:260+progress*264,calm?1:.74+progress*.35);
+    if(i<11)words('NEXT  '+names[state.route[i+1]].toUpperCase(),270,603,19,'#fff1d6');
+    rect(32,566,476,6,'#fff6df45');rect(32,566,476*(1-progress),6,'#ffcb82');
+  }
+  vessel(120+state.x,calm?0:tick%60/60);
+  if(phase==='paused'||phase==='done'){
+    rect(0,0,540,638,'#08162d9a');
+    words(phase==='paused'?'Paused':state.caught>=goal?'Harbour lit':'Night falls',270,285,48,'#fff2ca');
+    if(phase==='done')words(state.caught+' of 12 lanterns',270,337,25,'#aef6d2');
+  }
+  for(const [j,b] of controls.entries())b.setAttribute('aria-pressed',String(j===state.target));
+  $('route').textContent='Route '+seed;
+  $('count').textContent=state.caught+' / '+goal;
+  $('progress').textContent=i===12?'Docked':'Buoy '+(i+1)+' of 12';
+  $('time').textContent=Math.ceil((12*interval-tick)/60)+' s';
+  let message='Catch 8 of 12 lanterns. Tap a lane or use ← → to meet each light as the bar empties.';
+  if(moving)message=(replay?'Replay · ':i?(state.lastHit?'Caught · ':'Missed · '):'')+'Steer '+names[state.route[i]].toLowerCase()+' · '+(i<11?'next '+names[state.route[i+1]].toLowerCase():'last lantern');
+  if(phase==='paused')message='Time is stopped. Resume when ready.';
+  if(phase==='done')message=(replay?'Replay complete. ':'')+(state.caught>=goal?'You lit the harbour.':'Eight lanterns light the harbour.')+' '+state.caught+' collected.';
+  if(report!==message){report=message;$('message').textContent=report;}
+}
+backdrop();menu();render(0);
+</script>
+</body>
+</html>

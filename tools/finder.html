@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gameslop • Studio library</title><style>
+:root{background:#111215;color:#f5f4ee;font:16px/1.48 system-ui,sans-serif;color-scheme:dark}*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:20px clamp(14px,4vw,62px) 60px}header,nav,form,footer{display:flex;align-items:center;flex-wrap:wrap;gap:14px}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #37383f}header strong{letter-spacing:-.03em;font-size:1.2rem}nav{gap:8px 18px}a{color:#deff64;text-decoration:none;font-weight:700}nav a{color:#c5c7ce;font-size:.93rem}a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:4px}small{color:#deff64;letter-spacing:.09em;text-transform:uppercase;font-weight:750;font-size:.76rem}h1,h2,p{margin:0}h1{font-size:clamp(2.1rem,6vw,4.7rem);line-height:1.02;letter-spacing:-.058em;margin:42px 0 15px}p{max-width:70ch;color:#c3c6d0}form{margin:28px 0 20px;gap:10px}input,select{background:#202127;color:inherit;font:inherit;border:1px solid #44454f;border-radius:12px;padding:12px;min-height:48px}input{flex:1;min-width:150px}output{font-variant-numeric:tabular-nums;padding:0 8px}main{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}article{background:#1c1d22;border:1px solid #32333a;border-radius:18px;overflow:hidden}img{display:block;background:#25262c;width:100%;aspect-ratio:1.8;object-fit:cover}section{padding:17px}h2{font-size:1.37rem;letter-spacing:-.035em;margin:5px 0 9px;line-height:1.15}section p{font-size:.935rem}details{margin:15px 0 0;border-top:1px solid #363840}summary{font-weight:650;padding:12px 0;cursor:pointer}code{display:block;font-size:.87rem;color:#9ed8f3;overflow-wrap:anywhere;margin:4px 0 12px}footer{margin-top:11px;gap:14px}footer a{min-height:44px;display:flex;align-items:center;font-size:.92rem}footer a:first-child{background:#deff64;color:#131414;padding:0 16px;border-radius:11px}footer a:last-child{margin-left:auto;color:#d6d7df}section p+p{margin-top:13px}#empty{padding:30px 0}
+@media(max-width:550px){form{display:grid;grid-template-columns:1fr auto}input{grid-column:1/-1}nav a{font-size:.85rem}h1{margin-top:24px}}
+</style></head><body>
+<header><strong>Gameslop / Studio</strong><nav><a href="starters/dusk-ferry/index.html">Try the starter</a><a href="elements/controls.html">Controls</a><a href="figma/field-studies.svg">Figma board</a><a href="reuse/reuse-matrix.csv">Reuse matrix</a></nav></header>
+<h1>Find a starting point.</h1><p>Search the working games by mechanic, title or function. Open a local build, inspect its design notes, or follow the link to play online.</p>
+<form role="search"><input type="search" aria-label="Search games and mechanics" placeholder="Try a lane, collision, timer or symbol"><select aria-label="Game family"><option value="">All families</option></select><output aria-live="polite"></output></form>
+<main></main><p hidden id="empty">No matches. Try a shorter term or another family.</p>
+<script>
+const games=/*DATA*/[],q=s=>document.querySelector(s)
+const add=(p,tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;p.append(e);return e}
+for(const f of [...new Set(games.map(g=>g.family))].sort())add(q('select'),'option',f)
+for(const g of games){
+ const card=add(q('main'),'article')
+ card.dataset.family=g.family
+ card.dataset.text=Object.values(g).join(' ').toLocaleLowerCase()
+ const image=add(card,'img')
+ image.loading='lazy';image.alt='';image.src='renders/covers/'+g.id+'.webp'
+ const section=add(card,'section')
+ add(section,'small',g.family+' · '+g.id)
+ add(section,'h2',g.name)
+ add(section,'p',g.goal)
+ const d=add(section,'details')
+ add(d,'summary','What can I reuse?')
+ add(d,'code',g.functions)
+ add(d,'p',g.mechanic)
+ add(d,'p',g.idea)
+ const footer=add(section,'footer')
+ add(footer,'a','Play local').href='projects/'+g.id+'/index.html'
+ add(footer,'a','Brief').href='https://github.com/occult-kranti/Game-development/tree/main/projects/'+g.id
+ add(footer,'a','Live ↗').href=g.play
+}
+function filter(){
+ let count=0
+ const terms=q('input').value.toLowerCase().trim().split(/\s+/),family=q('select').value
+ for(const c of document.querySelectorAll('article')){
+   c.hidden=!!family&&family!==c.dataset.family||terms.some(t=>!c.dataset.text.includes(t))
+   if(!c.hidden)count++
+ }
+ q('output').textContent=count+' of '+games.length;q('#empty').hidden=!!count
+}
+q('form').onsubmit=e=>{e.preventDefault();filter()};q('input').oninput=filter;q('select').onchange=filter;filter()
+</script></body></html>

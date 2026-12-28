@@ -1,6 +1,6 @@
 # Box Trial
 
-**Box Trial** · Action · Canvas / DOM · Gameslop 12
+**Box Trial** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/box-trial) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Action players who enjoy dashes and timing their defence. Chase the target pad across a training floor and counter five of eight shots as the volley speeds up.
 
+## Release 13
+
+The first pad is one dash away. Longer routes mark two landing points. An overhead timing strip shows the counter window. Perfect returns earn protection against one premature counter on a pad.
+
+**First move**
+
+Reflect five of eight shots to pass the trial. Dash to the striped pad. Counter on green.
+
+**Try on a second run**
+
+Time a perfect counter for a one-use shield.
+
+## Design study
+
+[Rollerdrome](https://store.steampowered.com/app/1294420/) by Roll7. A movement and combat loop makes positioning part of attack.
+
+**Art experiment**
+
+Lock perspective on the floor and place the timing mark above the avatar. Keep the pad border visible throughout the dash.
+
+**Engineering experiment**
+
+Invert project for touch coordinates before jumpTo. Verify a tap at all four projected floor corners and one beyond the reach limit. Compare with [transformation-matrix](https://github.com/chrvadala/transformation-matrix/blob/3017e9653bc7c60443c2d4b9eb36f63929da3450/src/inverse.js#L6-L20).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[touch L355](index.html#L355), [jumpTo L333](index.html#L333), [project L389](index.html#L389), [handle L342](index.html#L342)
+[touch L383](index.html#L383), [jumpTo L358](index.html#L358), [project L417](index.html#L417), [handle L367](index.html#L367)
 
 Invert the displayed floor transform before dashing, limit travel and accept a timed counter only inside the marked pad.
 
@@ -70,6 +96,6 @@ Check — Sweep five trajectories across each paddle tip at normal and powered s
 
 Round trip a nearby pad through both views. When 0.54 seconds remain, a distance of 62 qualifies for a counter and 63 does not.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `box-trial`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `box-trial`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 32,575 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 35,814 bytes. The release checksum is in [the catalog](../catalog.csv).

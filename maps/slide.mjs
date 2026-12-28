@@ -1,4 +1,4 @@
-// projects/cinder/index.html#L317
+// projects/cinder/index.html#L342
 export function slide(board,state,dx,dy){
  let [x,y,flames,walls]=state
  for(let j=0;j<14;j++){

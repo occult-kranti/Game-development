@@ -100,7 +100,7 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 <div id="actions"><button class="primary" id="launch">Launch</button><button id="flare">Pulse · F</button></div>
 <div id="power"><div id="fuel"></div></div>
 <p id="task">Intercept rocks through three waves. Catch gold for 5 points and a 2-second all-around pulse. You can store one pulse.</p>
-<p class="help">Point or drag to aim. A / D or ← / → rotate. Press F to spend a pulse. Space starts or pauses. Five catches in a row earn 3 extra points. Five impacts end the run.</p>
+<p class="help">Point or drag to aim. A / D or ← / → rotate. Press F to spend a pulse. Space starts or pauses. Five catches in a row earn 3 extra points. A precise catch hits the centre of the arc without Pulse. Five impacts end the run.</p>
 
 </main>
 <script>
@@ -219,13 +219,38 @@ function rock(a,r,g,spin){
   }
   c.restore()
 }
+let intercepts=0,bestChain=0,record=0,perfectCatches=0
+function intercept(b){
+ const dt=Math.max(0,b.r-190)/(b.speed||1)
+ return b.a+(b.drift||0)*dt
+}
 function draw(){
   c.clearRect(0,0,700,700);c.drawImage(cosmos,0,0)
   c.save();c.translate(350,350)
   const hue=colors[wave]
+  const cleared=spawned-rocks.length
+  if(state!=='ready'){
+    for(let k=0;k<counts[wave];k++){
+      const a=k*T/counts[wave]-pi/2
+      arc(322,a+.015,a+T/counts[wave]-.035,5,k<cleared?hue:'#8fa2c850')
+    }
+    for(let i=0;i<5;i++){
+      const a=pi/2+(i-2)*.26
+      circle(135*Math.cos(a),135*Math.sin(a),7,'#091736')
+      circle(135*Math.cos(a),135*Math.sin(a),5,i<hp?'#96ffd3':'#92374d')
+    }
+  }
   if(impact>0)arc(107,0,T,5,'#ffaa77')
   const shown=state==='ready'?[{a:2.4,r:252,g:true},{a:.7,r:285,g:false},{a:-.45,r:225,g:false}]:rocks
   for(const b of shown){
+    const target=intercept(b)
+    if(b.r>204){
+      for(let k=1;k<=5;k++){
+        const a=b.a+(target-b.a)*k/6,r=b.r-(b.r-190)*k/6
+        circle(r*Math.cos(a),r*Math.sin(a),2+k*.18,b.g?'#ffc680cc':'#ffe8d89c')
+      }
+      arc(196,target-.047,target+.047,5,b.g?'#ffde72':'#ff9974')
+    }
     rock(b.a,b.r,b.g,still?0:b.r*.018)
     arc(180,b.a-.024,b.a+.024,8,b.g?'#ffde72':'#ff9974')
   }
@@ -250,10 +275,16 @@ function ui(){
   $('fuel').style.width=(pulse>0?pulse*50:reserve?100:0)+'%'
   $('notice').hidden=state==='live'
   const message={ready:['Protect the planet','Aim the bright arc'],pause:['Paused','Resume when ready'],clear:['Wave cleared','Hull holds at '+hp],lost:['Orbit lost',score+' points'],won:['Planet saved',score+' points · '+hp+' hull']}[state]
+  if(state==='ready')message[1]='Drag the arc onto the dotted path'
+  if(state==='clear')message[1]=intercepts+' caught · '+bestChain+' in a row'
+  if(state==='lost'||state==='won')document.dispatchEvent(new Event('gameslop:finish'));if(state==='lost'||state==='won'){
+    record=Math.max(record,score)
+    message[1]='Best '+record+' · '+perfectCatches+' precise'
+  }
   if(message){$('title').textContent=message[0];$('caption').textContent=message[1]}
 }
 function reset(){
-  state='ready';angle=-pi/2;wave=score=spawned=streak=pulse=impact=0;hp=5;reserve=false;rocks.length=0;wait=.35;keys={};ui();draw()
+  intercepts=bestChain=perfectCatches=0;state='ready';angle=-pi/2;wave=score=spawned=streak=pulse=impact=0;hp=5;reserve=false;rocks.length=0;wait=.35;keys={};ui();draw()
 }
 function pause(){
   if(state!=='live')return
@@ -280,7 +311,9 @@ function step(dt){
   for(let i=rocks.length-1;i>=0;i--){
     const b=rocks[i];b.r-=dt*b.speed;b.a+=dt*b.drift
     if(b.r<=190&&b.r>=156&&(pulse>0||Math.cos(b.a-angle)>=Math.cos(.52))){
-      streak++;score+=b.g?5:1
+      streak++;intercepts++;bestChain=Math.max(bestChain,streak)
+      if(pulse<=0&&Math.cos(b.a-angle)>=Math.cos(.12))perfectCatches++
+      score+=b.g?5:1
       if(streak%5===0)score+=3
       if(b.g)reserve=true
       rocks.splice(i,1)

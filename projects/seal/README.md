@@ -1,6 +1,6 @@
 # Seal Circuit
 
-**Seal Circuit** · Action · Canvas / DOM · Gameslop 12
+**Seal Circuit** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/seal) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who like short reaction duels with a precision bonus. Lock your symbol into a moving gold arc three times before your rival takes the circuit.
 
+## Release 13
+
+Wins narrow the gold sector. A white centre pays 200 on the first pass and 250 on the last. A fading needle, frozen error arc and early or late feedback explain the result.
+
+**First move**
+
+Beat your rival to three seals. Match the rival’s symbol, then strike in gold.
+
+**Try on a second run**
+
+Strike dead centre on the second pass for 250.
+
+## Design study
+
+[Thumper](https://store.steampowered.com/app/356400/) by Drool. Repeated precise timing sustains an intense rhythm challenge.
+
+**Art experiment**
+
+Hold the dial still. Draw one bright needle with a shadow and reserve the gold segment for valid input.
+
+**Engineering experiment**
+
+Use distance to compare circular angles at the tap timestamp. Let judge freeze the needle briefly at the measured miss offset. Compare with [D3 Shape · arc](https://github.com/d3/d3-shape/blob/48978638595cf677f6e6c0bdf195e132568fca58/src/arc.js#L88-L113).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[newFace L306](index.html#L306), [distance L316](index.html#L316), [judge L317](index.html#L317)
+[newFace L329](index.html#L329), [distance L344](index.html#L344), [judge L345](index.html#L345)
 
 Choose a new symbol and score the circular separation between a rotating pointer and its target, with a shrinking window after each point.
 
@@ -70,6 +96,6 @@ Check — Measure temporal variation on a one-pixel edge as the camera recedes. 
 
 Test a target just below positive pi against a pointer just above negative pi. A matching symbol near the seam should earn the centre bonus.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `seal`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `seal`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 30,827 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 33,821 bytes. The release checksum is in [the catalog](../catalog.csv).

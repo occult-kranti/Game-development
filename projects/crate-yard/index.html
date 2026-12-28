@@ -105,7 +105,13 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
  #tip{grid-column:1/-1;color:#793526;background:#e8c78d}
  dialog.portraitHelp{background:#fff2d6}
 }
-/* End portrait sheet */</style>
+/* End portrait sheet */
+/* Studio 13 */
+
+#dirs button.cue{background:#efb538;color:#362409;box-shadow:inset 0 0 0 3px #754520;font-weight:900}
+#info{border-bottom:2px dashed #866b4d60;padding-bottom:3px}
+
+</style>
 </head>
 <body>
 <main>
@@ -121,7 +127,7 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 <button aria-label="Down">↓</button><button aria-label="Right">→</button></div>
 <div id="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button id="tip">Route</button></div></div>
 <button id="next" class="primary" hidden></button>
-<p class="help">Swipe or use arrows or WASD. Z undoes one step, R resets. Route offers a step from the shortest path. Match par without it to earn a seal.</p>
+<p class="help">Swipe or use arrows or WASD. Z undoes one step, R resets. Route looks for a path from here. Match par without it to earn a seal.</p>
 
 </main>
 <script>
@@ -260,6 +266,11 @@ function start(){
   draw()
 }
 function draw(note=''){
+  for(const arrow of $('dirs').children)arrow.classList.remove('cue')
+  if(level===0&&!history.length&&!note){
+    note='Push the diamond right twice →'
+    $('dirs').lastElementChild.classList.add('cue')
+  }
   const count=boxes.filter((b,i)=>b===goals[i]).length
   $('yard').innerHTML=Array.from(map,(c,i)=>{
     const k=boxes.indexOf(i),g=goals.indexOf(i)
@@ -270,11 +281,12 @@ function draw(note=''){
   }).join('')
   $('steps').textContent=history.length+' steps'
   illuminate()
+  $('yard').setAttribute('aria-label','Dock worker, row '+(Math.floor(p/n)+1)+', column '+(p%n+1)+'. '+count+' loaded.')
   $('matched').textContent=count+'/'+boxes.length+' loaded'
   $('target').textContent='Par '+routes[level].length
   $('undo').disabled=!history.length;$('reset').disabled=!history.length
   if(count===boxes.length&&!finished){
-    finished=true
+    if(level===4)document.dispatchEvent(new Event('gameslop:finish'));finished=true
     const clean=!helped&&history.length<=routes[level].length
     if(clean)seals++
     note=level===4?'Ship loaded · '+seals+' of 5 seals':clean?'Manifest sealed. Perfect route!':'Freight secured.'
@@ -296,11 +308,50 @@ function move(d){
 function undo(){if(!finished&&history.length){const s=history.pop();p=s.p;boxes=s.boxes;draw()}}
 $('undo').onclick=undo;$('reset').onclick=start
 $('next').onclick=()=>{level=(level+1)%5;if(!level)seals=0;helped=false;start()}
+// Search from the live position, preserving box identities and legal pushes.
+function liveRoute(limit=30000){
+ // Reverse pulls from each destination rule out unreachable lanes.
+ const viable=goals.map(goal=>{
+    const marks=new Map([[goal,0]])
+    for(const [cell,distance] of marks)for(const d of dirs)
+       if(map[cell+d]!=='#'&&map[cell+d+d]!=='#')if(!marks.has(cell+d))marks.set(cell+d,distance+1)
+    return marks
+ })
+ // A* prioritises moves by their cost plus an optimistic pull count.
+ const q=[[[p,boxes,0,-1]]],seen=new Map([[[p,...boxes].join(','),0]])
+ for(let h=0,rank=0;h<limit;h++){
+   while(rank<q.length&&!q[rank]?.length)rank++
+   if(rank===q.length)return null
+   const [who,bs,cost,first]=q[rank].pop()
+   if(bs.every((x,j)=>x===goals[j]))return {cost,first}
+   for(let d=0;d<4;d++){
+     const x=who+dirs[d],k=bs.indexOf(x)
+     if(map[x]==='#')continue
+     let next=bs
+     if(k>=0){
+       const y=x+dirs[d]
+       if(!viable[k].has(y)||bs.includes(y))continue
+       if(y!==goals[k]&&[1,-1].some(z=>map[y+z]==='#')&&[n,-n].some(z=>map[y+z]==='#'))continue
+       next=bs.slice();next[k]=y
+     }
+     const key=[x,...next].join(',')
+     if((seen.get(key)??Infinity)>cost+1){
+       const distance=next.reduce((t,cell,k)=>t+(viable[k].get(cell)??Infinity),0)
+       if(!Number.isFinite(distance))continue
+       seen.set(key,cost+1)
+       ;(q[cost+1+distance]??=[]).push([x,next,cost+1,h?first:d])
+     }
+   }
+ }
+ return null
+}
 $('tip').onclick=()=>{
+  if(finished)return
   helped=true
-  const route=routes[level],path=history.map(s=>'URDL'[s.d]).join('')
-  let i=0;while(i<path.length&&route[i]===path[i])i++
-  draw(i===path.length?'Next step  '+['↑ Up','→ Right','↓ Down','← Left']['URDL'.indexOf(route[i])]:'Undo '+(path.length-i)+' steps to rejoin the route.')
+  const route=liveRoute()
+  if(!route)return draw('No route found. Undo your last push.')
+  draw(['↑ Up','→ Right','↓ Down','← Left'][route.first]+' · '+route.cost+' steps to finish')
+  $('dirs').children[[0,3,2,1][route.first]].classList.add('cue')
 }
 Array.from($('dirs').children).forEach((b,i)=>b.onclick=()=>move([0,3,2,1][i]))
 document.addEventListener('keydown',e=>{

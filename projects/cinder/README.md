@@ -1,6 +1,6 @@
 # Cinder Court
 
-**Cinder Court** · Action · Canvas / DOM · Gameslop 12
+**Cinder Court** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/cinder) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Maze fans who like planning a route and discovering shortcuts. Slide between stone walls, collect two embers and break both barricades to escape through the green arch.
 
+## Release 13
+
+Each pack starts with its first unsolved court. Legal slides show stops using the real movement rule. A lit crack identifies breakable wood. Par without undo earns 100 extra and solved courts count across the session.
+
+**First move**
+
+Two flames can break the bars on your way out. Swipe to slide towards a flame. Walls stop you.
+
+**Try on a second run**
+
+Reach the green arch in par without undoing a slide.
+
+## Design study
+
+[Path of Giants](https://store.steampowered.com/app/1181400/) by Journey Bound Games. Environmental puzzles make traversal an exercise in planning.
+
+**Art experiment**
+
+Keep every wall and stop visible. Show the end of a proposed slide and mark breakable walls with a crack.
+
+**Engineering experiment**
+
+Use the extracted slide routine for previews and committed movement. Verify shortest routes against the nine par lengths. Compare with [LDtk](https://ldtk.io/docs/general/intgrid-layers/).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[slide L317](index.html#L317), [handle L338](index.html#L338)
+[slide L342](index.html#L342), [handle L363](index.html#L363)
 
 Slide to a wall, collect distinct flame bits in transit and spend a collected flame to break a barricade where motion stops.
 
@@ -70,6 +96,6 @@ Check — Sample the centre, a straight boundary and a corner with radius zero a
 
 Cross the same flame twice and confirm no duplicate credit. Break a wall, stop on its tile and keep the next wall closed until another flame is collected.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `cinder`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `cinder`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 32,793 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 36,012 bytes. The release checksum is in [the catalog](../catalog.csv).

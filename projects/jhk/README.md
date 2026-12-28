@@ -1,6 +1,6 @@
 # Two Bats Left
 
-**Jaanta Hai Kya** · Trivia · SVG / DOM · Gameslop 12
+**Jaanta Hai Kya** · Trivia · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/jhk) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Cricket fans and casual players learning shot selection. Chase 20 off six deliveries while each shot can only be used once per bat.
 
+## Release 13
+
+Added a live SVG chase board and flight curves for unspent shots, an opening batting lesson, an early bat change warning, and a final sixes count and session best. Enforced spent shots and one replacement in the rule handler.
+
+**First move**
+
+Twenty runs. Six balls. Two bats. Pick a shot away from the marked fielder.
+
+**Try on a second run**
+
+Switch bats just in time to reuse your best shot.
+
+## Design study
+
+[Cricket 24](https://store.steampowered.com/app/2358260/) by Big Ant Studios. A dedicated cricket simulation supplies a familiar sport vocabulary.
+
+**Art experiment**
+
+Crop to a near crease and a small field fan. Use numbered gaps on the arc and keep the six delivery marks visible.
+
+**Engineering experiment**
+
+Compute the field preview with outcome. Remove each shot through act only after commitment and expose a disabled state. Compare with [D3 Shape · arc](https://github.com/d3/d3-shape/blob/48978638595cf677f6e6c0bdf195e132568fca58/src/arc.js#L88-L113).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L98](index.html#L98), [outcome L99](index.html#L99), [act L106](index.html#L106)
+[init L111](index.html#L111), [outcome L112](index.html#L112), [act L119](index.html#L119)
 
 Pair each delivery with a different guarded shot. Score the response and remove that shot from the available set until a single reset.
 
@@ -70,6 +96,6 @@ Check — Sample beneath each label at the lightest and darkest paper patches. A
 
 For a matching and unguarded choice expect six runs. Pick the fielder next, expect one wicket, then verify a bat change restores all shots only once.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `jhk`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `jhk`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 32,117 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 33,451 bytes. The release checksum is in [the catalog](../catalog.csv).

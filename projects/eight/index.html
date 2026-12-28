@@ -106,6 +106,7 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #budget{letter-spacing:0}
 @media(max-height:540px){.hand #controls{gap:4px}.hand #controls button{min-height:44px}}
 /* /hand-style */
+#shoot{box-shadow:0 3px 14px #ddff9940}#suit .potted{opacity:.58;box-shadow:0 0 0 2px var(--a)}
 </style></head>
 <body><main>
 <header><div><div class=kicker>Solo series   /   Precision pool</div><h1>8 Ball Esports</h1></div><div id=hud><div id=suit></div><b id=shots></b></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
@@ -118,7 +119,7 @@ canvas:focus-visible{outline-offset:-4px}
 <p id=tell role=status aria-live=polite></p>
 <section class="row" id="controls"><button id=left class=fix aria-label="Aim counterclockwise">↶</button><button id=right class=fix aria-label="Aim clockwise">↷</button><label>Power <b id=pct></b><input id=power aria-label="Shot power" type=range min=15 max=100 step=1 value=62></label><button id=shoot class="hot fix">Shoot</button><button type=button class=handOnly id=fine aria-pressed=false>Fine aim</button></section></div>
 <small>Touch or drag to aim · ← → rotate · Shift for precision · ↑ ↓ power · Space fires</small>
-<details><summary>How to play &amp; controls</summary><p>Follow the dotted line to the first contact. A short arrow on the object ball predicts its initial direction. The solid markers above the table show what remains.</p><p>Each shot costs one. Pocketing a striped ball or the white cue ball costs one extra shot apiece. The cue returns to an open spot after a scratch. Sinking the 8 early or scratching on the winning shot loses the rack.</p><p>Tap a target and use ↶ or ↷ for fine adjustments. Power controls speed. On a phone, toggle Fine aim for smaller turns.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Follow the dotted line to the first contact. A short arrow on the object ball predicts its initial direction. The solid markers above the table show what remains.</p><p>Each shot costs one. Pot a solid without a foul on two consecutive shots to earn one back. Green marks a legal first target and coral marks a risky one. Only pocketing the wrong ball costs a penalty. Pocketing a striped ball or the white cue ball costs one extra shot apiece. The cue returns to an open spot after a scratch. Sinking the 8 early or scratching on the winning shot loses the rack.</p><p>Tap a target and use ↶ or ↷ for fine adjustments. Power controls speed. On a phone, toggle Fine aim for smaller turns.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>The opening shot is lined up on the 1. Drag the power slider, then tap Shoot. A stripe or a scratch costs an extra shot.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -242,18 +243,20 @@ function sphere(b,r,col){const {x,y}=b;circle('#0005',x+2,y+5,r+1)
 const l=36,r=924,u=36,d=480,R=15,pockets=[[l,u],[480,u],[r,u],[r,d],[480,d],[l,d]]
 const colors=['#fffcea','#ffb917','#2964f0','#fc493f','#000','#000','#000','#000','#101018','#edbc29','#505be0','#f95641']
 let balls,ball,shots,rack=0,first,penalties,scratch,early,potted
+let cleanRun=0,cleanBest=0,rebate=0,flashes=[],rackBest=null,strokes=0
 function fresh(n,x,y){return {n,x,y,vx:0,vy:0,out:false}}
 function start(number){
+ cleanRun=cleanBest=rebate=strokes=0;flashes=[]
  rack=number;done=moving=false;shots=12;lock(false);clearVeil()
  let flip=number%2,inv=number%4>=2
  balls=[[0,230,352],[1,380,162],[2,755,396],[3,635,106],[8,596,280],[9,790,211],[10,413,349],[11,121,165]].map(([n,x,y])=>fresh(n,flip?W-x:x,inv?H-y:y))
  ball=balls[0];angle=Math.atan2(balls[1].y-ball.y,balls[1].x-ball.x);setPower(58);hud()
- say(hand?'Shot 1 is lined up. Drag to aim or tap Shoot.':'Your first shot lines up the 1. Pocketing a stripe or scratching costs an extra shot.');draw()
+ say('Tap Shoot to pot the 1. Two clean scoring shots in a row earn a free shot.');draw()
 }
 function hud(){
  $('suit').replaceChildren()
  for(const b of balls.slice(1,5)){let s=document.createElement('span');s.textContent=b.n;s.style.setProperty('--color',colors[b.n]);if(b.out)s.className='potted';s.title=b.out?'Pocketed':'On table';$('suit').append(s)}
- $('shots').textContent=shots+' shots left'
+ $('shots').textContent=shots+' shots'+(cleanRun%2?' · combo 1/2':' left')
 }
 function cloth(){
  plate(0,13,()=>{
@@ -339,14 +342,36 @@ function guide(){
  let X=x+a*len,Y=y+b*len
  c.save();c.setLineDash([4,8]);stroke('#fff9',2.5,x,y,X,Y);c.restore()
  ring('#ffffffba',X,Y,15)
- if(target){let A=(target.x-X)/30,B=(target.y-Y)/30,tx=target.x+65*A,ty=target.y+65*B
- let col=target.n>8?'#ffb691':'#e4ffa3';stroke(col,3,target.x,target.y,tx,ty);poly(col,tx+7*A,ty+7*B,tx-7*A+B*6,ty-7*B-A*6,tx-7*A-B*6,ty-7*B+A*6)}
+ if(target){
+ let foul=target.n>8||target.n===8&&remaining()>0
+ let hint=foul?'#ff9b86':'#dcff81'
+ ring(hint,target.x,target.y,22,3)
+ if(foul){
+   for(let end of [-1,1])stroke(hint,4,target.x+25,target.y+end*7,target.x+39,target.y-end*7)
+ }else{
+   for(let j=0;j<4;j++){let a=Math.PI*j/2
+    stroke(hint,3,target.x+26*Math.cos(a),target.y+26*Math.sin(a),target.x+32*Math.cos(a),target.y+32*Math.sin(a))
+   }
+ }
+ let A=(target.x-X)/30,B=(target.y-Y)/30,tx=target.x+65*A,ty=target.y+65*B
+ let col=hint;stroke(col,3,target.x,target.y,tx,ty);poly(col,tx+7*A,ty+7*B,tx-7*A+B*6,ty-7*B-A*6,tx-7*A-B*6,ty-7*B+A*6)}
  c.save();c.beginPath();c.rect(36,36,888,444);c.clip();c.translate(x,y);c.rotate(angle)
  c.translate(-25-power*.34,0);stroke('#130e0a88',10,-234,4,-2,4);poly(grad(-6,6,'#301704','#ffe1b0','#b78140','#6f3a09'),-232,-6,-232,6,0,3,0,-3)
  fill(grad(-6,6,'#171320','#5f3a36','#150d13'),-230,-6,102,12);for(let i=0;i<5;i++)fill('#e7af69',-133-i*5,-5,1.8,10);fill('#eaf3ed',-11,-3,11,6);fill('#6baaba',-2,-3,3,6);c.restore()
 }
 function draw(){
- cloth();if(!moving&&!done)guide()
+ cloth()
+ for(let f of flashes){
+   let r=f.t/.48
+   c.save();c.globalAlpha=1-r
+   ring(f.color,f.x,f.y,19+(low?0:44*r),5*(1-r)+1)
+   if(!low)for(let i=0;i<8;i++){
+    let a=TAU*i/8,b=24+r*51
+    diamond(f.x+Math.cos(a)*b,f.y+Math.sin(a)*b,3,5,f.color)
+   }
+   c.restore()
+ }
+ if(!moving&&!done)guide()
  for(let b of balls)if(!b.out){
   let {x,y,n}=b
   beam(x+3,y+10,26,18,'#000712ca');oval('#06112475',x+2,y+6,R+1,R-.5)
@@ -363,9 +388,10 @@ function draw(){
   oval('#9bf8ff99',x+9,y+7,2.5,.75,-.96)
  }
 }
-function shoot(){if(moving||done)return;shots--;penalties=potted=0;scratch=early=false;hud();say('Shot in play…');launch(175+power*10)}
+function shoot(){if(moving||done)return;shots--;strokes++;flashes=[];penalties=potted=0;scratch=early=false;hud();say('Shot in play…');launch(175+power*10)}
 function remaining(){return balls.filter(b=>b.n>0&&b.n<8&&!b.out).length}
 function pocket(b){
+ flashes.push({x:b.x,y:b.y,t:0,color:(!b.n||b.n>8||b.n===8&&remaining())?'#ff887a':'#feef9c'})
  b.out=true;b.vx=b.vy=0
  if(b.n===8)early=remaining()>0
  else if(!b.n){scratch=true;penalties++}
@@ -373,6 +399,8 @@ function pocket(b){
  else potted++
 }
 function step(dt){
+ for(let f of flashes)f.t+=dt
+ flashes=flashes.filter(f=>f.t<.48)
  let play=balls.filter(b=>!b.out)
  for(let b of play){
   b.x+=b.vx*dt;b.y+=b.vy*dt
@@ -393,7 +421,12 @@ function step(dt){
  if(elapsed>9||balls.every(b=>b.out||Math.hypot(b.vx,b.vy)<3))settle()
 }
 function settle(){
- moving=false;shots=Math.max(0,shots-penalties)
+ moving=false;flashes=[]
+ cleanRun=penalties||!potted?0:cleanRun+1
+ cleanBest=Math.max(cleanRun,cleanBest)
+ const earned=cleanRun>0&&cleanRun%2===0&&!balls[4].out
+ if(earned)rebate++
+ shots=Math.max(0,shots-penalties+Number(earned))
  for(let b of balls){b.vx=b.vy=0}
  if(scratch){let x=220;while(balls.some(q=>!q.out&&Math.hypot(q.x-x,q.y-258)<33))x+=35;Object.assign(ball,fresh(0,x,258))}
  hud()
@@ -401,9 +434,11 @@ function settle(){
  if(black||shots===0){
   done=true
   let reason=early?'The 8 fell before the solids.':black&&scratch?'The cue fell on the 8.':win?'All three solids and the 8. '+shots+' shots to spare.':'Out of shots. '+(3-remaining())+' of 3 solids down.'
-  say(reason);veil(win?'Clean finish':'Rack over',reason,'Retry rack',()=>start(rack),'New angle',()=>start(rack+1));return
+  if(win)rackBest=Math.min(rackBest??Infinity,strokes)
+  reason+=' Best streak '+cleanBest+'. '+(rackBest?'Best finish in '+rackBest+' shots.':'Look for the green aim ring.')
+  say(reason);document.dispatchEvent(new Event('gameslop:finish'));veil(win?'Clean finish':'Rack over',reason,'Retry rack',()=>start(rack),'New angle',()=>start(rack+1));return
  }
- lock(false);say((penalties?(scratch?'Scratch. ':'Stripe pocketed. ')+'−'+penalties+' extra. ':potted?'Nice pot. ':'')+(remaining()?remaining()+' solids left. Aim at a target.':'Only the 8 remains. Keep the cue out.'))
+ lock(false);say((penalties?(scratch?'Scratch. ':'Stripe pocketed. ')+'−'+penalties+' extra. ':earned?'Clean double! +1 shot. ':potted?'Pot another for +1 shot. ':'')+(remaining()?remaining()+' solids left. Aim at a target.':'Only the 8 remains. Keep the cue out.'))
 }
 start(0)
 

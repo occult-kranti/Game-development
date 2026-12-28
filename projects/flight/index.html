@@ -148,6 +148,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -166,7 +174,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Begin flight</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -186,17 +194,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Thread seven of ten mountain gates.", "action": "Tap the white ring to steer the gold sight.", "mastery": "Hold centre at zero to earn a perfect pass."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Take flight"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -209,8 +227,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -235,7 +254,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -262,7 +281,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -305,13 +327,14 @@ function bake(name,key,fn,w=W,h=H){
 function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 
 
+let detour,starsWon,afterRing,flightPath
 let aim,goal,gates,n,points,passed,streak,feedback,results,delay
 const center={x:400,y:244},paper='#f8ffed'
 function info(){return (choice?'Red-left, cyan-right glasses. ':'')+intro}
 function init(){
  aim={x:400,y:327};goal={...aim}
- n=0;points=0;passed=0;streak=0;delay=0;results=[]
- gates=[{x:525,y:202}]
+ n=0;points=0;passed=0;streak=0;delay=0;results=[];starsWon=0;afterRing=null;flightPath=[];detour=null
+ gates=[{x:400,y:214}]
  for(let i=1;i<10;i++){
   let g
   for(let j=0;j<20;j++){
@@ -322,7 +345,19 @@ function init(){
   gates.push(g)
  }
 }
-function tip(){return narrow?.matches?'Drag the sky or pad. Centre the gold sight in the ring.':'Steer into the white gate. Hold centre for a perfect pass.'}
+function nextStar(){
+ detour=null
+ if(![2,5,8].includes(n))return
+ const a=gates[n-1],b=gates[n],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1
+ // Choose the side of the route with more room for the bonus.
+ const spots=[-1,1].map(s=>({x:(a.x+b.x)/2+s*dy/d*131,y:(a.y+b.y)/2-s*dx/d*131}))
+ const edge=p=>min(p.x-58,W-58-p.x,p.y-78,H-112-p.y)
+ const p=spots.sort((u,v)=>edge(v)-edge(u))[0]
+ detour={x:clamp(p.x,82,718),y:clamp(p.y,96,409),taken:false}
+}
+function tip(){
+ if(detour)return detour.taken?'Star aboard. Clear the ring to keep +150.':'Optional star · touch it, then clear the ring for +150.'
+ return narrow?.matches?'Drag the sky or pad. Centre the gold sight in the ring.':'Steer into the white gate. Hold centre for a perfect pass.'}
 function handle(k,down){
  if(!down)return
  if(['left','right','up','down'].includes(k))goal={x:aim.x+(k==='left'?-13:k==='right'?13:0),y:aim.y+(k==='up'?-13:k==='down'?13:0)}
@@ -334,15 +369,27 @@ function step(dt){
  aim.x+=clamp(clamp(goal.x,34,766)-aim.x,-550*dt,550*dt)
  aim.y+=clamp(clamp(goal.y,49,485)-aim.y,-550*dt,550*dt)
  delay-=dt
+ if(!calm){
+  flightPath.push([aim.x,aim.y]);if(flightPath.length>14)flightPath.shift()
+ }else flightPath.length=0
+ if(detour&&!detour.taken&&Math.hypot(aim.x-detour.x,aim.y-detour.y)<=48){
+  detour.taken=true;message(tip())
+ }
  if(clock+1e-9>=(n+1)*3){
   const target=gates[n],dist=Math.hypot(aim.x-target.x,aim.y-target.y)
   const result=dist<=20?2:dist<=68?1:0
   results.push(result);n++
   if(result){passed++;streak++}else streak=0
-  const gain=result?100+(result===2?100:0)+min(5,streak-1)*20:0
+  const star=!!(result&&detour?.taken)
+  if(star)starsWon++
+  afterRing={...target,result,star}
+  const gain=result?100+(result===2?100:0)+min(5,streak-1)*20+(star?150:0):0
   points+=gain;feedback=result===2?'Perfect  +'+gain:result?'Clear  +'+gain:'Gate missed'
-  delay=.95;message(feedback+' · '+passed+' passed.')
-  if(n===10)end((passed>=7?'Flight complete! ':'Course complete. ')+passed+' / 10 gates · '+results.filter(r=>r===2).length+' perfect · '+points+' points.'+(passed<7?' Pass seven to qualify.':''),points)
+  if(star)feedback='Star secured  +'+gain
+  else if(detour?.taken)feedback='Miss · star lost'
+  nextStar()
+  delay=.95;message(detour?tip():feedback+' · '+passed+' passed.')
+  if(n===10)end((passed>=7?'Flight complete! ':'Course complete. ')+passed+' / 10 gates · '+results.filter(r=>r===2).length+' perfect · '+starsWon+' stars · '+points+' points.'+(passed<7?' Pass seven to qualify.':''),points)
  }
 }
 function vista(){
@@ -434,6 +481,20 @@ function draw(){
   c.save();c.setLineDash([6,11]);line([[gates[n].x,gates[n].y],[gates[n+1].x,gates[n+1].y]],'#ffffff85',2);c.restore()
   gate(n+1,0,false)
  }
+ if(afterRing&&delay>.32&&!calm){
+  const r=(.95-delay)/.63
+  c.save();c.globalAlpha=1-r
+  for(let j=0;j<12;j++)local(afterRing.x,afterRing.y,1,j*tau/12,()=>rect(-2,-80-54*r,4,18,afterRing.star?hot:afterRing.result?'#ccffdc':'#ff8c81'))
+  c.restore()
+ }
+ if(detour&&!detour.taken)local(detour.x,detour.y,1,calm?0:.12*sin(clock*5),()=>{
+  aura(0,0,68,'#fff2a5cb');circ(0,0,36,'#432e43c9')
+  poly(Array.from({length:10},(_,j)=>{const a=-pi/2+j*pi/5,r=j%2?13:28;return [cos(a)*r,sin(a)*r]}),hot)
+  circ(0,0,44,'#ffefb9',2)
+ })
+ if(!calm)flightPath.forEach(([x,y],i)=>{
+  for(const k of [-1,1])circ(x+k*44,y,1+i*.22,'#fff2c285')
+ })
  if(n<10)gate(n,stage,true)
  local(aim.x,aim.y,1,0,()=>{
   c.shadowColor='#19304c';c.shadowBlur=4
@@ -445,7 +506,8 @@ function draw(){
  })
  text('GATE  '+min(n+1,10)+' / 10',29,32,19,paper,760,'left')
  text(choice?'3D   /   R · C':'2D   /   SOLO',770,32,17,paper,700,'right')
- if(delay>0)pill(feedback,400,47,210,44,'#0a2539e6',hot,20)
+ if(delay>0)pill(feedback,400,40,254,44,'#0a2539e6',hot,20)
+ else if(detour)pill(detour.taken?'★  CLEAR THE GATE':'★  BONUS  +150',400,40,244,43,'#14243dda',hot,20)
  for(let i=0;i<10;i++){
   const col=i<n?(results[i]===2?hot:results[i]?'#abffca':'#ff967e'):i===n?ink:'#e8fffe70'
   const x=225+i*39

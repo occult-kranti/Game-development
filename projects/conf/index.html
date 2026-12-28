@@ -99,6 +99,7 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #handSignal span{color:#ffe59a}
 .hand #handSignal[data-warn=yes] span{color:#ffad8f}
 /* /hand-style */
+.hand #playBar #go.hot:first-child{flex:1}#wave[data-urgent=yes],#ward[data-urgent=yes]{box-shadow:inset 0 0 0 2px #ffe7a3;color:#ffedaf}
 </style></head>
 <body><main>
 <header><div><div class=kicker>Snowline   /   Hold the summit</div><h1>Confluence</h1></div><div id=hud><strong id=score></strong><output id=time></output><button id=go>Start</button></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
@@ -113,7 +114,7 @@ canvas:focus-visible{outline-offset:-4px}
 <div id=playBar class=handOnly><button id=runTo>Run to summit</button></div>
 <section class=row><button id=wave><b>Pulse<span class=wideOnly> · Space</span></b><small>Push nearby rivals</small></button><button id=ward><b>Rally<span class=wideOnly> · R</span></b><small>Shield your crew</small></button></section>
 <small>Tap or drag to move · Arrow keys or WASD · P pauses · No camera needed</small>
-<details><summary>How to play &amp; controls</summary><p>Move the crowned mint captain with WASD, arrow keys, or a tap on the snow. Drag to steer. Your three allies take their own routes to the center. The number of captains and allies inside the gold ring decides who scores each second. Equal numbers freeze scoring.</p><p>Space · Pulse shoves foes within the dotted circle away. Recharge takes 4.6 seconds. R · Rally protects your entire team for 2 seconds and speeds up allies. It takes 10 seconds to recharge. Watch the whirling orange danger zone before their captain strikes.</p><p>First to 15 scoring seconds wins. After 50 seconds the higher total wins, or a tied total draws. Press P to start or pause. Use Resume after a pause.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Move the crowned mint captain with WASD, arrow keys, or a tap on the snow. Drag to steer. Your three allies take their own routes to the center. The number of captains and allies inside the gold ring decides who scores each second. Equal numbers freeze scoring. Hold the lead inside the ring for three continuous seconds with your captain inside to gain a 1.4-second team shield. Leaving or losing the lead resets the charge.</p><p>Space · Pulse shoves foes within the dotted circle away. Recharge takes 4.6 seconds. R · Rally protects your entire team for 2 seconds and speeds up allies. It takes 10 seconds to recharge. Watch the whirling orange danger zone before their captain strikes.</p><p>First to 15 scoring seconds wins. After 50 seconds the higher total wins, or a tied total draws. Press P to start or pause. Use Resume after a pause.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>You are the crowned mint captain. Tap Summit to run to the centre, or drag on the snow to reposition. Lead at 50 seconds or hold a majority for 15 seconds in total.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -216,23 +217,25 @@ function pause(){
 }
 function start(){
  if(mode!=='ready')return
- mode='live';clearVeil();$('go').textContent='Pause';$('go').classList.remove('hot')
+ mode='live';aim=center.slice();$('runTo').hidden=false;clearVeil();$('go').textContent='Pause';$('go').classList.remove('hot')
  canvas.focus({preventScroll:true});say(startHint);schedule()
 }
 function begin(){
- mode='ready';clearVeil();$('go').disabled=false;$('go').textContent='Start';$('go').classList.add('hot');reset();paint()
+ mode='ready';clearVeil();$('go').disabled=false;$('go').textContent='Take summit';$('runTo').hidden=true;$('go').classList.add('hot');reset();paint()
 }
 function gameover(title,msg){
- mode='over';$('go').disabled=true;runID++;say(msg);veil(title,msg,'Play again',()=>{begin();start()})
+ document.dispatchEvent(new Event('gameslop:finish'));mode='over';$('go').disabled=true;runID++;say(msg);veil(title,msg,'Play again',()=>{begin();start()})
 }
 $('go').onclick=()=>mode==='ready'?start():pause()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',pause)
 
-const startHint='Move your crowned captain to the center. Pulse near orange players to send them sliding.'
+const startHint='Pulse near orange. Lead inside for 3s to earn a shield.'
 const center=[480,268],radius=126,side=['#0d967e','#c3482b'],high=['#89ffe4','#ffaf75']
 let crew,score,time,aim,down,cd,shimmer,malice,fx,inRing,drag,me,opponent,streak
+let badges=0,recordHold=0,peakHold=0,fortified=false
 function reset(){
+ badges=peakHold=streak=0;fortified=false
  down=new Set();aim=null;drag=null;shimmer=0;time=50;malice=7.1;fx=[];cd=[0,0];score=[0,0];inRing=[0,0]
  crew=[]
  for(let team=0;team<2;team++)for(let j=0;j<4;j++){
@@ -240,7 +243,7 @@ function reset(){
   crew.push({team,j,x:480+(team?1:-1)*(j===3?240:342),y:268+168*a,vx:0,vy:0,lag:0,phase:Math.random()*6})
  }
  me=crew[0];opponent=crew[4]
- say(hand?'You wear the crown. Drag to move, or run to the summit.':'You wear the white crown. Tap the summit to start moving, or press Start.')
+ say('Take summit sends your crowned captain into the gold ring.')
 }
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function pulse(who){
@@ -261,6 +264,16 @@ function cast(i){
  canvas.focus({preventScroll:true})
  if(i===0){pulse(me);cd[i]=4.6}
  if(i===1){shimmer=2;cd[i]=10;say('Rally active · 2 seconds of protection.')}
+}
+function foothold(dt){
+ if(inRing[0]>inRing[1]&&Math.hypot(me.x-480,me.y-268)<=radius){
+   streak+=dt;peakHold=Math.max(peakHold,streak)
+   if(!fortified&&streak>=3){
+     fortified=true;badges++
+     shimmer=Math.max(shimmer,1.4)
+     say('Fortified! Your crew earned 1.4 seconds of protection.')
+   }
+ }else{streak=0;fortified=false}
 }
 function update(dt){
  time-=dt;malice-=dt;shimmer=Math.max(0,shimmer-dt);cd=cd.map(v=>Math.max(0,v-dt))
@@ -298,10 +311,12 @@ function update(dt){
   f.x=cap(f.x,60,900);f.y=cap(f.y,63,473)
   if(Math.hypot(f.x-480,f.y-268)<=radius)inRing[f.team]++
  }
+ foothold(dt)
  if(inRing[0]!==inRing[1])score[inRing[0]>inRing[1]?0:1]+=dt
  if(time<=0||Math.max(...score)>=15){
   let [a,b]=score.map(n=>Math.round(n*10))
-  down.clear();gameover(a===b?'Shared summit':a>b?'Summit held':'Orange took the peak','Control time · Mint '+(a/10).toFixed(1)+'s · Orange '+(b/10).toFixed(1)+'s')
+  recordHold=Math.max(recordHold,peakHold)
+  down.clear();gameover(a===b?'Shared summit':a>b?'Summit held':'Orange took the peak','Control time · Mint '+(a/10).toFixed(1)+'s · Orange '+(b/10).toFixed(1)+'s · Longest hold '+peakHold.toFixed(1)+'s · Best '+recordHold.toFixed(1)+'s')
  }
 }
 
@@ -420,7 +435,21 @@ function paint(){
  }
  if(!cd[0]){c.save();c.setLineDash([8,11]);ring('#045966ac',me.x,me.y,175,3);c.restore()}
  if(aim){ring('#137467',...aim,10,3);circle('#137467',...aim,4)}
- for(let f of crew)person(f)
+ if(mode==='ready'){
+  c.save();c.setLineDash([8,12]);stroke('#134349',6,me.x+30,me.y,480,268);c.restore()
+  diamond(480,268,27,32,'#45301d');diamond(480,268,21,26,'#ffe388')
+ }
+ for(let j=0;j<2;j++)for(let k=0;k<4;k++){
+    let x=480+(j?1:-1)*(54+29*k)
+    circle('#162235',x,94,11)
+    if(inRing[j]>k)circle(high[j],x,94,8)
+ }
+ if(streak>0){
+  c.save();c.lineWidth=9;c.strokeStyle=fortified?'#6dfaff':'#204c4e'
+  c.beginPath();c.arc(480,268,140,-Math.PI/2,-Math.PI/2+TAU*Math.min(streak/3,1));c.stroke();c.restore()
+ }
+ for(let f of crew)if(f!==me)person(f)
+ person(me)
  for(let f of fx){c.save();c.globalAlpha=1-f.t/.45;ring(f.col,f.x,f.y,low?f.size:f.size*f.t/.45,10);c.restore()}
  rect('#112945ea',311,14,338,57,28)
  label('MINT '+mine+'   ·   '+theirs+' ORANGE',480,43,25,'#f6fcff','monospace')
@@ -430,7 +459,9 @@ function paint(){
  $('score').textContent='Mint '+score[0].toFixed(1)+' · '+score[1].toFixed(1)+' Orange'
  for(let i=0;i<2;i++){
   let b=i?$('ward'):$('wave');b.disabled=mode!=='live'||!!cd[i]
-  let text=cd[i]?'Ready in '+cd[i].toFixed(1)+' s':i?'Shield your crew':'Push nearby rivals'
+  let close=crew.filter(f=>f.team&&dist(f,me)<=175).length
+  b.dataset.urgent=!cd[i]&&(i===0?close>=2:malice<2)?'yes':'no'
+  let text=cd[i]?'Ready in '+cd[i].toFixed(1)+' s':i?'Shield your crew':close?close+' in range':'Push nearby rivals'
   if(b.lastChild.textContent!==text)b.lastChild.textContent=text
  }
 }

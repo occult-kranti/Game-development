@@ -1,6 +1,6 @@
 # Pigment Thief
 
-**Paint a Patti · Rang Mahal** · Cards · SVG / DOM · Gameslop 12
+**Paint a Patti · Rang Mahal** · Cards · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/rang) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who like compact puzzles with a plan. Steal drops of paint from neighbouring bowls to restore three ceremonial murals.
 
+## Release 13
+
+Added a shortest pour search on the 55 possible paint distributions. Each move shows spare capacity or the need to undo. A translucent meniscus and bubbles mark each drop. Finishing compares all three murals against optimal play.
+
+**First move**
+
+Three murals need colour. Six pours per mural. Tap a bowl to pour one drop clockwise.
+
+**Try on a second run**
+
+Match the shortest pour count on all three murals.
+
+## Design study
+
+[Assemble with Care](https://store.steampowered.com/app/1202900/) by ustwo games. Object repair makes restoration emotionally legible.
+
+**Art experiment**
+
+Fill the mural progressively from the base. Echo each pigment with a pattern so colour is never the only clue.
+
+**Engineering experiment**
+
+Assert the total pigment stays fixed after act. Snapshot quantities and phase together before enabling an undo. Compare with [D3 RGB interpolation](https://github.com/d3/d3-interpolate/blob/2f4cba6cdfe1e5fb4831fe3dc8939adf898d8556/src/rgb.js).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L97](index.html#L97), [act L100](index.html#L100), [reset L98](index.html#L98)
+[init L112](index.html#L112), [act L115](index.html#L115), [reset L113](index.html#L113)
 
 Generate a target by pouring around three pots in a cycle. Snapshot the previous quantities so a transfer can be undone.
 
@@ -70,6 +96,6 @@ Check — Compare the tabletop at 1x and 2x pixel density with forced fallback t
 
 Transfer from Blue to Red and undo. Assert a total of nine drops after every action and reset the history on a completed mural.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `rang`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `rang`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 51,907 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 52,802 bytes. The release checksum is in [the catalog](../catalog.csv).

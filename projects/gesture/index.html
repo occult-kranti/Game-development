@@ -142,6 +142,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -160,7 +168,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Meet the keeper</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -180,17 +188,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Beat the gatekeeper in three sets.", "action": "Study the poses. Tap the hand that beats each.", "mastery": "Win without spending 40 points on a review."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Meet the keeper"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -203,8 +221,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -229,7 +248,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -256,7 +275,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -300,15 +322,18 @@ function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 
 
 const poses=['Rock','Paper','Scissors'],tints=['#ff9c97','#98d9fa','#efd2ff']
+let pristine,perfectSets
 let round,seq,idx,hearts,score,phase,answers,review,feedback,ft,miss,success
 function info(){return choice?'Learn three counters at your own pace. Play the winning hand for each pose.':intro}
-function init(){round=1;hearts=3;score=0;newSet()}
+function init(){perfectSets=0;round=1;hearts=3;score=0;newSet()}
 function newSet(){
- idx=0;phase=choice?'answer':'study';review=1;answers=[];ft=0;miss=-1;success=false
+ pristine=true;idx=0;phase=choice?'answer':'study';review=1;answers=[];ft=0;miss=-1;success=false
  seq=choice?[0,1,2]:Array.from({length:round+2},()=>floor(Math.random()*3))
  if(!choice&&seq.every(v=>v===seq[0]))seq[1]=(seq[0]+1)%3
 }
+function lesson(){return !choice&&round===1&&idx===0}
 function tip(){
+ if(lesson())return phase==='study'?'Study left to right. Tap Ready to hide the last two.':poses[(seq[0]+1)%3]+' beats '+poses[seq[0]]+'. Try it now.'
  if(choice)return 'Beat '+poses[seq[idx]]+' with '+poses[(seq[idx]+1)%3]+'.'
  return phase==='study'?'Study the poses left to right. Choose Ready to hide them.':'Play the counter for pose '+(idx+1)+' of '+seq.length+'.'
 }
@@ -316,19 +341,24 @@ function handle(k,down){
  if(!down)return
  if(k==='space'){
   if(phase==='study'){phase='answer';ft=0}
-  else if(review&&!choice){phase='study';review--;score=max(0,score-40);ft=0}
+  else if(review&&!choice){phase='study';pristine=false;review--;score=max(0,score-40);ft=0}
   message(tip());return
  }
  if(phase!=='answer'||!['1','2','3'].includes(k))return
  const n=Number(k)-1
  if(n===(seq[idx]+1)%3){
-  score+=100;answers.push(n);idx++;ft=.65;miss=-1;feedback='Correct!';message(feedback)
+  feedback=poses[n]+' beats '+poses[seq[idx]]+'  +100'
+  score+=100;answers.push(n);idx++;ft=.65;miss=-1;message(feedback)
   if(idx===seq.length){
-   if(round===3||choice){success=true;end(choice?'All three counters learned! Choose Duel to test your memory.':'Keeper defeated! '+score+' points with '+hearts+' lives left.',score);return}
-   round++;newSet();message(tip())
+   const bonus=!choice&&pristine
+   if(bonus){perfectSets++;score+=80}
+   if(round===3||choice){success=true;end(choice?'All three counters learned! Choose Duel to test your memory.':'Keeper defeated! '+score+' points · '+perfectSets+' flawless sets.',score);return}
+   round++;newSet()
+   feedback=bonus?'Flawless set  +80':'Set cleared'
+   ft=1.3;message(feedback)
   }
  }else{
-  miss=n;ft=1.2;feedback=choice?'Try '+poses[(seq[idx]+1)%3]+' instead.':'Miss! Try this slot again.';message(feedback)
+  pristine=false;miss=n;ft=1.2;feedback=choice?'Try '+poses[(seq[idx]+1)%3]+' instead.':'Miss! Try this slot again.';message(feedback)
   if(!choice&&--hearts===0)end('The keeper wins. '+poses[seq[idx]]+' needed '+poses[(seq[idx]+1)%3]+'. '+score+' points.',score)
  }
 }
@@ -411,11 +441,17 @@ function draw(){
  const gap=min(208,689/seq.length),width=gap-14
  for(let i=0;i<seq.length;i++){
   const x=385+(i-(seq.length-1)/2)*gap,y=189
-  const shown=phase==='study'||choice||i<idx||state!=='play'&&state!=='paused'
+  const shown=phase==='study'||choice||i<idx||lesson()&&i===0||state!=='play'&&state!=='paused'
   const current=i===idx&&phase==='answer',col=current?hot:i<idx?'#abffe6':'#e7ccff'
   tarot(x,y+8,width,187,shown?tints[seq[i]]:col,current)
   if(shown){
-   glove(seq[i],x,y+3,.8,0)
+   const finish=i===idx-1&&ft>0&&miss<0&&phase==='answer'&&!calm
+   const u=finish?clamp(1-ft/.65,0,1):0
+   glove(seq[i],x,y+3-9*sin(u*pi),.8+.09*sin(u*pi),0)
+   if(finish)for(let k=0;k<7;k++){
+    const a=k*tau/7
+    circ(x+(40+18*u)*cos(a),y-20+52*sin(a),5*(1-u),hot)
+   }
    text(poses[seq[i]],x,y+72,21,ink,780)
   }else{
    circ(x,y,38,current?hot:'#665283',3)
@@ -425,16 +461,20 @@ function draw(){
   if(i<idx)pill('✓  '+poses[answers[i]],x,y-82,106,32,hot,bg,15)
  }
  if(ft>0&&state==='play')text(feedback,385,318,21,miss<0?hot:tints[0])
+ else if(lesson())text(poses[(seq[0]+1)%3]+' beats '+poses[seq[0]]+' · first hand',385,318,21,hot)
+ else if(phase==='study'&&pristine)text('No reviews or misses this set  +80',385,318,20,hot)
  else text('ROCK  ›  SCISSORS       PAPER  ›  ROCK       SCISSORS  ›  PAPER',385,318,16,ink,740)
  for(let i=0;i<3;i++){
   const x=154+i*231
-  tarot(x,443,212,187,tints[i],false)
+  const teach=(lesson()||choice)&&i===(seq[idx]+1)%3
+  tarot(x,443,212,187,tints[i],teach)
+  if(teach){circ(x+75,381,16,hot);text('✓',x+75,381,21,bg)}
   rect(x-78,501,156,33,tints[i],9)
   glove(i,x,437,.86,(i-1)*.14)
   text((i+1)+'   '+poses[i],x,519,22,bg,900)
  }
  const ready=$('key-space')
- const label=phase==='study'?'Ready · hide pattern':review?'Review once · −40 points':'Review used'
+ const label=phase==='study'?(lesson()?'Ready · hide last two':'Ready · hide pattern'):review?'Review once · −40 points':'Review used'
  if(ready.textContent!==label)ready.textContent=label
  ready.hidden=!!choice;ready.disabled=phase==='answer'&&!review
  for(let i=1;i<=3;i++)$('key-'+i).disabled=phase==='study'

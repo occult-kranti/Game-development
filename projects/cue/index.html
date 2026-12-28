@@ -118,7 +118,7 @@ canvas:focus-visible{outline-offset:-4px}
 <p id=tell role=status aria-live=polite></p>
 <section class="row" id="controls"><button id=left class=fix aria-label="Aim counterclockwise">↶</button><button id=right class=fix aria-label="Aim clockwise">↷</button><label>Power <b id=pct></b><input id=power aria-label="Shot power" type=range min=15 max=100 step=1 value=62></label><button id=shoot class="hot fix">Launch</button><button type=button class=handOnly id=fine aria-pressed=false>Fine aim</button></section></div>
 <small>Touch or drag to aim · ← → rotate · Shift for precision · ↑ ↓ power · Space fires</small>
-<details><summary>How to play &amp; controls</summary><p>This is a one-ball trick-shot course. Touch a spot to point there. Adjust with ↶ ↷ and choose power before launch. The dotted projection predicts your first rebound. Pink bumpers reflect the cue too.</p><p>Every lit ring stays lit between shots. The diamond pocket opens once all its rings are charged. Until then it’s safe to roll over it. Spare strokes carry forward. Each circuit has a one-shot solution.</p><p>Toggle Fine aim to line up a close bank. In portrait, the original top rail is on the left. Use A and D for steering or W and S for power.</p></details>
+<details><summary>How to play &amp; controls</summary><p>This is a one-ball trick-shot course. Touch a spot to point there. Adjust with ↶ ↷ and choose power before launch. The dotted projection predicts your first rebound. Pink bumpers reflect the cue too.</p><p>Diamonds around a ring mean the projected line reaches it. A one-shot clear stores one rewind. Your next shot without a new ring or a finish automatically returns to its starting point at no cost. Rewinds do not stack. Every lit ring stays lit between shots. The diamond pocket opens once all its rings are charged. Until then it’s safe to roll over it. Spare strokes carry forward. Each circuit has a one-shot solution.</p><p>Toggle Fine aim to line up a close bank. In portrait, the original top rail is on the left. Use A and D for steering or W and S for power.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Follow the numbers and aim for the gold diamond once the rings light up. Your ten shots cover all five tables. Fine makes the turn buttons more precise.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -248,15 +248,16 @@ const maps=[
 ]
 const bounds=[64,896,66,454], R=14
 let map,stage,budget,ball,gate,tail,cleared,events
-function begin(){budget=10;load(0)}
+let rewind=false,aces=0,launches=0,tableShots=0,lastSpot,firstGate=0,impacts=[],personalBest=Infinity
+function begin(){rewind=false;aces=launches=0;budget=10;load(0)}
 function load(n){
- stage=n;map=maps[n];gate=0;events=[];tail=[];done=moving=cleared=false;clearVeil();lock(false)
+ stage=n;tableShots=0;impacts=[];map=maps[n];gate=0;events=[];tail=[];done=moving=cleared=false;clearVeil();lock(false)
  ball={x:map[1][0],y:map[1][1],vx:0,vy:0};angle=0;setPower(n?76:54)
- hud();draw();say((hand?['Launch straight through both rings.','Bank off the left rail between the rings.','Use the right rail to avoid the bumper.','Bank off the far end and come back.','Try the left rail, then the right.']:['Straight ahead. Launch to connect the first circuit.','Bank off the top cushion between the rings.','Use the low rail to arc around the center bumper.','Take the long way around. Try the right rail.','Final course. Link a top bank and a low bank.'])[n])
+ hud();draw();say((hand?['Tap Launch. One-shot clears earn a rewind.','Bank off the left rail between the rings.','Use the right rail to avoid the bumper.','Bank off the far end and come back.','Try the left rail, then the right.']:['Launch straight ahead. Clear on one shot to earn a rewind.','Bank off the top cushion between the rings.','Use the low rail to arc around the center bumper.','Take the long way around. Try the right rail.','Final course. Link a top bank and a low bank.'])[n])
 }
 function hud(){
  $('level').textContent='0'+(stage+1)+' / 05  ·  '+map[0]
- $('budget').textContent=budget+' shots'
+ $('budget').textContent=budget+' shots'+(rewind?' · ↶':'')
 }
 function move(p,dt){
  p.x+=p.vx*dt;p.y+=p.vy*dt
@@ -277,12 +278,22 @@ function move(p,dt){
  return bank
 }
 function forecast(){
+ let projected=gate
  let v=180+13*power
  let p={...ball,vx:v*Math.cos(angle),vy:v*Math.sin(angle)},bank=null,dist=0,dot=0
  for(let i=0;i<1350;i++){
   let len=Math.hypot(p.vx,p.vy)/240
   if(len<.01)break
   if(move(p,1/240)&&bank===null){bank=dist;ring('#ff8fdf',p.x,p.y,8,3)}
+  const next=map[2][projected]
+  if(next&&Math.hypot(next[0]-p.x,next[1]-p.y)<32){
+   projected++
+   const [x,y]=next
+   for(let k=0;k<4;k++){
+    const a=(k+.5)*TAU/4
+    diamond(x+Math.cos(a)*43,y+Math.sin(a)*43,5,5,'#fbffa8')
+   }
+  }
   dist+=len;dot+=len
   if(bank!==null&&dist-bank>190)break
   if(dot>14){circle(bank!==null?'#ffb2e5':'#c0fffd',p.x,p.y,2.7);dot=0}
@@ -359,25 +370,43 @@ function draw(){
  let [ex,ey]=map[3],open=gate===map[2].length,col=open?'#ffec75':'#fc8deb'
  glow(ex,ey,78,col+'48');circle('#03020e',ex,ey,36);ring(col,ex,ey,35,4)
  stroke(col,5,ex,ey-19,ex+18,ey,ex,ey+19,ex-18,ey,ex,ey-19)
+ if(open)for(let j=0;j<4;j++){let a=j*TAU/4;diamond(ex+44*Math.cos(a),ey+44*Math.sin(a),5,6,col)}
+ for(let h of impacts){
+   const t=h.age/.32
+   c.save();c.globalAlpha=1-t
+   ring(h.col,h.x,h.y,h.r+(low?0:t*38),3)
+   if(!low)for(let i=0;i<6;i++){let a=i*TAU/6;circle(h.col,h.x+(h.r+t*53)*Math.cos(a),h.y+(h.r+t*53)*Math.sin(a),3)}
+   c.restore()
+ }
  if(!moving&&!done)forecast()
  if(!low)tail.forEach(([x,y],i)=>circle('#89f5ff31',x,y,2+9*i/tail.length))
  if(!cleared){glow(ball.x,ball.y,42,'#95feff66');sphere(ball,R,'#d9fbff');ring('#d3ffff',ball.x,ball.y,R,1.5)}
 }
-function shoot(){if(moving||done)return;budget--;hud();say('Following the cue…');tail=[];launch(180+13*power)}
+function shoot(){if(moving||done)return;lastSpot={...ball};firstGate=gate;launches++;tableShots++;budget--;hud();say('Following the cue…');tail=[];launch(180+13*power)}
 function step(dt){
- move(ball,dt)
+ for(const h of impacts)h.age+=dt
+ impacts=impacts.filter(h=>h.age<.32)
+ if(move(ball,dt))impacts.push({x:ball.x,y:ball.y,r:10,col:'#ff96d8',age:0})
  if(!low){tail.push([ball.x,ball.y]);if(tail.length>35)tail.shift()}
  let hit=([x,y])=>Math.hypot(ball.x-x,ball.y-y)<32
- if(gate<map[2].length&&hit(map[2][gate])){gate++;say(gate===map[2].length?'Pocket open!':'Next ring · '+(gate+1))}
+ if(gate<map[2].length&&hit(map[2][gate])){impacts.push({x:ball.x,y:ball.y,r:22,col:'#7effee',age:0});gate++;say(gate===map[2].length?'Pocket open!':'Next ring · '+(gate+1))}
  if(gate===map[2].length&&hit(map[3]))cleared=true
  if(!cleared&&Math.hypot(ball.vx,ball.vy)>4&&elapsed<8)return
  moving=false
+ impacts=[]
+ if(!cleared&&firstGate===gate&&rewind&&lastSpot){
+    rewind=false;budget++;ball={...lastSpot,vx:0,vy:0};tail=[];hud();lock(false)
+    say('Rewind spent. Same shot again, no stroke lost.');return
+ }
+ if(cleared&&tableShots===1){aces++;rewind=true}
+ hud()
  const win=cleared&&stage===4
+ if(win)personalBest=Math.min(personalBest,launches)
  if(win||!budget){
-  done=true;let msg=win?'Five circuits in '+(10-budget)+' shots. '+(budget===5?'Perfect run!':'Try a one-shot route on every table.'):(stage+(cleared?1:0))+' of 5 complete. Use the dotted rebound to save strokes.'
-  say(msg);veil(win?'Grid online':'Out of shots',msg,'Run again',begin)
+  done=true;let msg=win?launches+' shots · '+aces+' aces · Best '+personalBest+' shots.':(stage+(cleared?1:0))+' of 5 complete. Use the dotted rebound to save strokes.'
+  say(msg);document.dispatchEvent(new Event('gameslop:finish'));veil(win?'Grid online':'Out of shots',msg,'Run again',begin)
  }else if(cleared){
-  done=true;let msg=budget+' shots left for the next '+(4-stage)+' circuits.'
+  done=true;let msg=(tableShots===1?'Ace! ':'')+budget+' shots left.'+(rewind?' Your next miss with no progress rewinds free.':' Clear in one shot to earn a rewind.')
   say(msg);veil('Circuit connected',msg,'Next circuit',()=>load(stage+1))
  }else{lock(false);say(gate===map[2].length?'Sink the cue in the gold diamond.':'Next ring · '+(gate+1)+' of '+map[2].length+'. Your links are saved.')}
 }

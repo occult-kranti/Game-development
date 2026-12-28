@@ -1,6 +1,6 @@
 # Missing Dates
 
-**SABHA** · Trivia · SVG / DOM · Gameslop 12
+**SABHA** · Trivia · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/sabha) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 History fans and curious learners who prefer context over a speed test. Restore seven undated stamps to a growing timeline of Indian history with only one decade clue.
 
+## Release 13
+
+Added a postmark illustration, feedback measuring the distance from the nearest known event, a placement streak and a final list of only the missed stamps. The decade clue is guarded in the action handler.
+
+**First move**
+
+Seven stamps lost their dates. File five. Tap the timeline gap where this event belongs.
+
+**Try on a second run**
+
+Place all seven without asking for the decade.
+
+## Design study
+
+[Storyteller](https://store.steampowered.com/app/1624540/) by Daniel Benmergui. Players construct stories through arrangements.
+
+**Art experiment**
+
+Display dates on a fixed rail with stamp perforations. Use insertion markers large enough to tap without dragging.
+
+**Engineering experiment**
+
+Compute legal gaps from sorted dates in draw. Keep chronological identity independent of slot index as stamps are inserted. Compare with [Rough.js](https://github.com/rough-stuff/rough/tree/56a2762171b1294d643501e8d14f120db6b27bd7#readme).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L118](index.html#L118), [draw L119](index.html#L119), [act L125](index.html#L125)
+[init L136](index.html#L136), [draw L137](index.html#L137), [act L143](index.html#L143)
 
 Start from two sorted anchors and ask for the gap where a new event belongs. Insert at the correct index even after an incorrect guess.
 
@@ -70,6 +96,6 @@ Check — Delete one status dot in a fixture. The dedicated crop must fail the c
 
 Try a date earlier than all anchors, a date in the middle and a later date. Miss one placement and verify the rail still sorts correctly.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `sabha`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `sabha`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 37,404 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 38,666 bytes. The release checksum is in [the catalog](../catalog.csv).

@@ -1,6 +1,6 @@
 # Gesture Arcade
 
-**Gesture Arcade** · Action · Canvas / DOM · Gameslop 12
+**Gesture Arcade** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/gesture) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Pattern learners and memory-game fans who want a challenge at their own pace. Match wits with a gatekeeper in a visual memory duel built from three familiar hand signs.
 
+## Release 13
+
+The first hand stays visible with a marked winning counter. A successful pair explains which pose wins. Complete a set without reviewing or missing for 80 extra.
+
+**First move**
+
+Beat the gatekeeper in three sets. Study the poses. Tap the hand that beats each.
+
+**Try on a second run**
+
+Win without spending 40 points on a review.
+
+## Design study
+
+[One Finger Death Punch](https://store.steampowered.com/app/264200/) by Silver Dollar Games. Direct responses make combat inputs easy to attribute.
+
+**Art experiment**
+
+Keep the hands framed against plain stone. State the winning relation with a miniature arrow after contact.
+
+**Engineering experiment**
+
+Keep newSet reproducible. Let handle lock a single choice and reject extra taps during reveal. Compare with [Phaser sprite tag importer](https://github.com/phaserjs/phaser/blob/master/src/animations/AnimationManager.js#L346-L442).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[newSet L306](index.html#L306), [handle L315](index.html#L315)
+[newSet L329](index.html#L329), [handle L340](index.html#L340)
 
 Switch between a fixed teaching sequence and growing random challenges. Every answer must counter the displayed pose using a three symbol cycle.
 
@@ -70,6 +96,6 @@ Check — Light a painted numeral from both sides. If it looks extruded, return 
 
 Submit an incorrect pose in teaching mode and check lives stay unchanged. In duel mode a miss costs one heart without advancing the slot.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `gesture`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `gesture`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,271 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 33,820 bytes. The release checksum is in [the catalog](../catalog.csv).

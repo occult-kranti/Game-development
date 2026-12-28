@@ -1,0 +1,94 @@
+const games={
+ eight: () => {
+  for(let k=0;k<4;k++){
+   start(k);tap(balls[1].x,balls[1].y);$('shoot').click();waitMotion()
+   assert.equal(remaining(),2)
+  }
+  start(0);pocket(balls[4]);settle();assert(done);$('again').click();assert(!done)
+  for(let [a,p] of [[-0.902870182930349,47],[-0.2864181359465156,53],[0.3606428915754132,40],[-1.368454883343764,47],[0.543860301562714,53],[1.791191501701723,100],[3.035728843485884,45],[-0.05308250967483678,78],[1.650135193186184,68],[2.44113665695393,43]]){
+   angle=a;setPower(p);$('shoot').click();waitMotion()
+  }
+  assert.equal($('result').textContent,'Clean finish')
+  $('again').click();assert(!done);assert.equal(shots,12)
+ },
+ cue: () => {
+  for(let i=0;i<5;i++){
+   angle=[0,Math.atan2(-602,678),Math.atan2(662,690),Math.atan2(293,1410),Math.atan2(-776,674)][i]
+   $('shoot').click();waitMotion();assert(cleared);$('again').click()
+  }
+  assert.equal(budget,10);assert.equal(stage,0)
+ },
+ yuga: () => {
+  home();$('picks').children[2].click();choose(-1);assert(!blessing)
+  for(let i=0;i<12&&!finished;i++)choose(cards.findIndex(v=>!v.owner))
+  assert(finished);assert(round<=12);$('again').click();assert(!finished)
+ },
+ earth: () => {
+  $('go').click();framesN(8);tap(200,377);assert.equal(chosen,2)
+  $('s0').click();assert(cd[0]>0);pause();let t=time;framesN(15);assert.equal(time,t)
+  $('again').click();for(let i=0;i<6200&&mode==='live';i++)update(.01)
+  paint();assert.equal(mode,'over');$('again').click();assert.equal(mode,'live')
+ },
+ akhri: () => {
+  for(let z=0;z<3;z++)for(let e=0;e<3;e++){
+   $('arena').selectedIndex=z;$('element').selectedIndex=e;setup()
+   for(let i=0;i<9&&!ended;i++){
+    let move=queue[i]===1||queue[i]===0?1:queue[i]===2&&!spent?3:energy>=2&&queue[i]!==2?0:2
+    $('m'+move).click()
+   }
+   assert(ended);$('again').click();assert(!ended)
+  }
+ },
+ conf: () => {
+  begin();tap(480,268);framesN(2);pause();let t=time;framesN(15);assert.equal(time,t)
+  $('again').click()
+  for(let i=0;i<5100&&mode==='live';i++){
+   if(i%40===0)aim=[480,268]
+   if(!cd[0]&&dist(me,opponent)<145)cast(0)
+   if(malice<1&&!cd[1])cast(1)
+   update(.01)
+  }
+  paint();assert.equal(mode,'over');assert(score[0]>score[1])
+  $('again').click();assert.equal(mode,'live')
+ },
+ afterglow: () => {
+  key('ArrowRight');assert.equal(path.length,2);key('z');assert.equal(path.length,1)
+  for(let i=0;i<3;i++){
+   for(let k of maps[i][2].slice(1))tap(...at(k))
+   assert(closed);assert.equal(path.length,cells.length)
+   $('again').click()
+  }
+  assert.equal(stage,0)
+ },
+ dojo: () => {
+  for(let i=0;i<4;i++){
+   $('lesson').click()
+   for(let j of deck[i])$('actions').children[j].click()
+   assert.equal(level,i+1);$('again').click()
+  }
+  assert.equal(level,0);key('Enter');key('h');assert(showHint)
+  for(let i=0;i<3;i++)act((deck[0][0]+1)%4)
+  assert.equal(phase,'done')
+ },
+ 'yuga-arena': () => {
+  tap(...target(me))
+  for(let i=0;i<4700&&mode==='live';i++){
+   if(i%40===0){aim=target(me);if(!cd)sprint();if(dist(me,aim)<57)strike()}
+   if(mode==='live')update(.01)
+  }
+  paint();assert.equal(mode,'over');assert.equal(me.points,8)
+  $('again').click();assert.equal(mode,'live')
+ },
+ cue2: () => {
+  for(let i=0;i<5;i++){
+   rack=i;score=[0,0];place(false);angle=setup;setPower(55);shoot();waitMotion()
+   assert(done);assert.equal(player.note,'pot')
+  }
+  start()
+  for(let i=0;i<3;i++){
+   angle=setup;setPower(55);$('shoot').click();waitMotion()
+   assert.equal(score[0],i+1);$('again').click()
+  }
+  assert.equal(rack,0);assert(!done)
+ }
+}

@@ -36,8 +36,8 @@ maps['conf']=dict(base('conf','const center='),center=ast.literal_eval(a),radius
 assert '[480+352*Math.cos(i*Math.PI/4-Math.PI/2),285+203*Math.sin(i*Math.PI/4-Math.PI/2)]' in src['yuga-arena']
 assert 'dist(me,target(me))<=57' in src['yuga-arena']
 maps['yuga-arena']=dict(base('yuga-arena','const lamps='),reach=57,lamps=[[480+352*math.cos(i*math.pi/4-math.pi/2),285+203*math.sin(i*math.pi/4-math.pi/2)] for i in range(8)])
-assert 'pavilion(156+244*i,253-(i===1?29:0),i)' in src['mudra']
-maps['mudra']=dict(base('mudra','const spells='),centers=[[156,253],[400,224],[644,253]],spells=ast.literal_eval(match('mudra',r'const spells=(\[\[.*?\]\])')))
+x0,step,top=map(int,re.search(r'pavilion\((\d+)\+(\d+)\*i,(\d+),i\)',src['mudra']).groups())
+maps['mudra']=dict(base('mudra','const spells='),centers=[[x0+step*i,top] for i in range(3)],spells=ast.literal_eval(match('mudra',r'const spells=(\[\[.*?\]\])')))
 data('maps/layouts.json',maps)
 write('maps/slide.mjs','// '+source('cinder','function slide(')+'\nexport '+match('cinder',r'(function slide\(.*?\n})'))
 # The palette format keeps source values and their alpha intact.

@@ -1,6 +1,6 @@
 # The Last Local
 
-**Thela Empire** · Simulation · SVG / DOM · Gameslop 12
+**Thela Empire** · Simulation · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/thela) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 People who enjoy quick restaurant sims without a real-time clock. Serve a railway platform in nine beats by choosing between front-of-line tips and double batches.
 
+## Release 13
+
+The illustrated train moves one stop per cooking beat. Corrected hot dish previews to show actual available sales, tracked doubles and front tips, and added a final service breakdown and personal best.
+
+**First move**
+
+Earn 51 by the last train to keep your stall. Cook the first order for a tip.
+
+**Try on a second run**
+
+Repeat a hot dish when two customers want it.
+
+## Design study
+
+[Overcooked! 2](https://store.steampowered.com/app/728880/) by Ghost Town Games Ltd., Team17. A kitchen makes time pressure tangible.
+
+**Art experiment**
+
+Anchor the customer on the left and griddle on the right. Keep steam below the readable queue.
+
+**Engineering experiment**
+
+Render works eligibility separately from batch execution and animate the tip only on earn. Compare with [Phaser scene timelines](https://github.com/phaserjs/phaser/blob/master/src/time/Timeline.js#L45-L118).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[works L100](index.html#L100), [batch L111](index.html#L111), [earn L112](index.html#L112)
+[works L112](index.html#L112), [batch L123](index.html#L123), [earn L124](index.html#L124)
 
 Search the first four orders for a winning sequence, then preview exact proceeds including front tips and hot batches.
 
@@ -70,6 +96,6 @@ Check — Check vowel marks, conjuncts and punctuation on the actual three Hindi
 
 With two identical front orders and a hot griddle, expect two sales and ten points. A cold griddle should sell just one for five.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `thela`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `thela`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 37,370 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 38,483 bytes. The release checksum is in [the catalog](../catalog.csv).

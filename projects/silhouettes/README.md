@@ -1,6 +1,6 @@
 # The Shadow Stall
 
-**Paint a Patti · Silhouette Studies** · Puzzle · SVG / DOM · Gameslop 12
+**Paint a Patti · Silhouette Studies** · Puzzle · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/silhouettes) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Observant players and visual memory fans. Memorise a potter’s stamp and recognise it after a mirror flips the stall.
 
+## Release 13
+
+Added a circular block print register behind each pot, a mirror lesson at the midpoint and a bitmask comparison to identify which feature differed. Final scores separate direct and mirrored matches.
+
+**First move**
+
+Find five of the potter’s six missing stamps. Study the pot, then turn the stamp over.
+
+**Try on a second run**
+
+In a mirror, swap the handles but keep the lid.
+
+## Design study
+
+[Superliminal](https://store.steampowered.com/app/1049410/) by Pillow Castle. Perspective ambiguity makes visual perception itself the puzzle.
+
+**Art experiment**
+
+Use a neutral ceramic ground and clean cutouts. Keep size, contrast and borders equal across choices.
+
+**Engineering experiment**
+
+Generate all candidates through stamp under the same transform. Mirror the reference once and test candidate uniqueness by normalized shape. Compare with [transformation-matrix](https://github.com/chrvadala/transformation-matrix/blob/3017e9653bc7c60443c2d4b9eb36f63929da3450/src/inverse.js#L6-L20).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[stamp L94](index.html#L94), [init L96](index.html#L96), [act L98](index.html#L98)
+[stamp L94](index.html#L94), [init L97](index.html#L97), [act L99](index.html#L99)
 
 Represent handle side, lid and foot as independent bits. Generate direct matches and mirror challenges by toggling the two handle bits.
 
@@ -70,6 +96,6 @@ Check — Move a light vertically across a known raised mark and confirm the exp
 
 Enumerate all eight source masks. Applying XOR 3 twice must restore each mask and preserve the two decoration bits.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `silhouettes`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `silhouettes`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,657 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 32,191 bytes. The release checksum is in [the catalog](../catalog.csv).

@@ -90,6 +90,7 @@ yuga-arena.webp,Cover,renders/covers/yuga-arena.webp,renders/covers/README.md,20
 yuga.webp,Cover,renders/covers/yuga.webp,renders/covers/README.md,15330,89ab76c40962c975aabc1364de01ca29ee5e77964d8de5bfd1db45bc5bc10a12,Catalog and project brief,Use the matching game ID.
 materials.png,Review image,renders/materials.png,renders/README.md,1367637,a41a8b1862f6bcc72b0b4c2c564ec1127b1ee1d32103c8b4343d7806dfb59c38,Material or scene comparison,Match exposure and camera before judging changes.
 parlour.png,Review image,renders/parlour.png,renders/README.md,2157257,28669bd7bd00352adc5e8c5772b5c89850674dc3fd091dc5db43042da5d04cae,Material or scene comparison,Match exposure and camera before judging changes.
+play-13.webp,Canvas study,renders/play-13.webp,renders/README.md,398562,8d9b2f3df1495bca537eb81acb78d872207fdd09a90164f68f3b4a3344be0b58,Review gameplay silhouettes,Compare to runtime with DOM controls and real phone scaling.
 field-studies.svg,Design board,figma/field-studies.svg,figma/README.md,70612,a5f84b1e15cb7de1230832f386916cf2ac4503c8d9f0fe54f6b562988cb370d0,Import to Figma for layout studies,Inspect layer names and typography after import.
 circuit-01.svg,Map diagram,maps/circuit-01.svg,maps/README.md,1427,91c058d9b858354c274ed12371cc13fadc1696befc158274db4e63d6aa3aaa7a,Court route or pool path study,Rebuild with the original coordinate system.
 circuit-02.svg,Map diagram,maps/circuit-02.svg,maps/README.md,1576,f9f6a327e5f52f67a109b85255e244298ea8fd770e9f4f31cd0149303d21b635,Court route or pool path study,Rebuild with the original coordinate system.
@@ -105,7 +106,7 @@ court-06.svg,Map diagram,maps/court-06.svg,maps/README.md,15787,c07c25037dd9216d
 court-07.svg,Map diagram,maps/court-07.svg,maps/README.md,16189,0b3da316d4564753668294e64089418eb17f4251e179b8e66018a1ba9714218d,Court route or pool path study,Rebuild with the original coordinate system.
 court-08.svg,Map diagram,maps/court-08.svg,maps/README.md,16254,ec18fcf94c6f775bb249dd1b6bd3508746d625ea0f5f2861ffdc39172de02249,Court route or pool path study,Rebuild with the original coordinate system.
 court-09.svg,Map diagram,maps/court-09.svg,maps/README.md,16186,0be799c22664dc392eafdf41bdcd31813e8d335d1a4c1057bcc84733264c2f9d,Court route or pool path study,Rebuild with the original coordinate system.
-layouts.json,Map data,maps/layouts.json,maps/README.md,9883,a2122cdb39659c710e85de21bbd0daefb9464eccef63d7e40af94721c716f571,Layout geometry and anchors,Run the solver when changing coordinates.
+layouts.json,Map data,maps/layouts.json,maps/README.md,9883,5d2eb39c9061c97800c41da50439b6891dc4997231c08be3676bfc0db973779d,Layout geometry and anchors,Run the solver when changing coordinates.
 barricade.svg,Structure,structures/barricade.svg,structures/README.md,1071,9f7ff8641f239c306a47d151325440241d71b6f75538cec457278d577d79df82,Modular architecture and obstacles,"Check anchors, collision and silhouette."
 bridge.svg,Structure,structures/bridge.svg,structures/README.md,14277,61bc6f8995d3454b4bb729c057806b0500028ec495fa70d0bfdcdc1f66ca83bc,Modular architecture and obstacles,"Check anchors, collision and silhouette."
 exit.svg,Structure,structures/exit.svg,structures/README.md,896,932808b7624cee84b43ce43f13d8ee349cc4053edb715802ed9d5bcf38476587,Modular architecture and obstacles,"Check anchors, collision and silhouette."

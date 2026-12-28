@@ -101,7 +101,13 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
  #play button{min-height:48px;padding:6px}
  #play #guide{color:#a4f4d4;border-color:#72c3b6;background:#162f32}
 }
-/* End portrait sheet */</style>
+/* End portrait sheet */
+/* Studio 13 */
+
+#court .lamp.influence{outline:3px solid #8bffd3;outline-offset:-4px}
+#court .lamp.influence.fading{outline:3px dashed #ffae9e;outline-offset:-4px}
+
+</style>
 </head>
 <body>
 <main>
@@ -183,6 +189,13 @@ function illuminate(){
    const x=450+((i%n)-(n-1)/2)*pitch,y=450+(Math.floor(i/n)-(n-1)/2)*pitch
    C.save();C.translate(x,y);C.scale(scale,scale)
    const diag=diagonals.includes(i)
+   if(history.at(-1)===i&&!cleared){
+     for(let q=0;q<8;q++){C.rotate(Math.PI/4);oval(0,-52,2.8,4.7,'#fff4b7','#b45738',.8)}
+   }
+   if(!cleared&&stage===0&&!history.length&&hint<0&&i===solution[0]){
+     glow(0,0,68,'#74ffe566')
+     circle(0,0,49,null,'#ffe3a9',1.8)
+   }
    const gold=lin(-40,0,40,6,'#812811','#f08d38','#ffed94','#c35110','#ec9642')
    circle(0,0,55,diag?'#0f2e33':'#260b23',diag?'#58c7ba':'#ad5360',1.1)
    for(let k=0;k<16;k++){
@@ -231,9 +244,22 @@ function art(lit){
   return '<svg aria-hidden="true" viewBox="0 0 100 100"><path d="M50 6Q67 24 85 18Q82 38 94 50Q78 61 84 80Q64 76 50 94Q33 77 16 80Q19 61 6 50Q20 36 16 19Q37 23 50 6Z" fill="none" stroke="#edb079" stroke-opacity=".37"/><ellipse cx="50" cy="82" rx="26" ry="5" fill="#200e23" opacity=".52"/><path d="M14 56Q49 65 86 56Q76 81 50 81Q24 81 14 56" fill="#b0442d" stroke="#ffae69"/><path d="M22 62Q50 85 78 62M29 71L35 67 40 75 50 68 60 75 65 67 71 71" fill="none" stroke="#ffe187" stroke-width="1.7"/><ellipse cx="50" cy="56" rx="36" ry="8" fill="#561e28" stroke="#ffb864" stroke-width="2"/><path d="M50 56l-3-9" stroke="#cf916c" stroke-width="4" stroke-linecap="round"/>'+
   (lit?'<g class="fire"><path fill="#ff8e13" d="M50 54C20 48 50 24 47 11C60 21 78 48 50 54"/><path fill="#fff29d" d="M50 54C30 45 55 36 52 22C62 37 66 49 50 54"/><path fill="#fffdf0" d="M50 54Q42 50 52 39Q59 49 50 54"/></g>':'<path d="M44 40Q57 35 47 28Q42 24 50 19" stroke="#d6a398" opacity=".48" fill="none" stroke-linecap="round" stroke-width="3"/>')+'</svg>'
 }
+function previewLamp(i){
+ const affectedNow=affected(i), lit=affectedNow.filter(k=>board[k]).length
+ return {gain:affectedNow.length-lit,loss:lit}
+}
 function trace(i=-1){
   const group=i<0||cleared?[]:affected(i)
-  tiles.forEach((el,k)=>el.classList.toggle('influence',k!==i&&group.includes(k)))
+  tiles.forEach((el,k)=>{
+    el.classList.toggle('influence',group.includes(k))
+    el.classList.toggle('fading',group.includes(k)&&board[k])
+  })
+  if(!cleared){
+    if(i>=0){
+      const {gain,loss}=previewLamp(i)
+      $('message').textContent='Would light '+gain+' · put out '+loss
+    }else $('message').textContent=hint>=0?'Try the mint ring.':board.filter(b=>!b).length+' lamps still dark'
+  }
 }
 function begin(){
   const [name,size,par,cross]=stages[stage]
@@ -268,17 +294,17 @@ function press(i){
   if(cleared)return
   flip(i);history.push(i);hint=-1
   if(board.every(Boolean)){
-    cleared=true;flowers.push(!guided&&history.length<=goal)
+    if(stage===4)document.dispatchEvent(new Event('gameslop:finish'));cleared=true;flowers.push(!guided&&history.length<=goal)
   }
   paint()
   if(cleared){trace();$('next').focus({preventScroll:true})}
 }
 function paint(){
   tiles.forEach((b,i)=>{
-    const star=diagonals.includes(i),lit=board[i]
+    const star=diagonals.includes(i),lit=board[i],forecast=previewLamp(i)
     b.className='lamp'+(lit?' lit':'')+(star?' star':'')+(hint===i?' hint':'')
     b.innerHTML=art(lit)+'<i aria-hidden="true">'+(star?'×':'+')+'</i>'
-    b.setAttribute('aria-label','Row '+(1+Math.floor(i/n))+', column '+(1+i%n)+', '+(star?'diagonal':'straight')+(lit?', lit':', out'))
+    b.setAttribute('aria-label','Row '+(1+Math.floor(i/n))+', column '+(1+i%n)+', '+(star?'diagonal':'straight')+(lit?', lit':', out')+', lights '+forecast.gain+', puts out '+forecast.loss)
     b.setAttribute('aria-pressed',String(lit));b.setAttribute('aria-disabled',String(cleared))
   })
   $('moves').textContent=history.length+' moves'
@@ -287,6 +313,12 @@ function paint(){
   $('marks').textContent=Array.from({length:5},(_,i)=>i>=flowers.length?'·':flowers[i]?'✦':'◇').join(' ')
   const end=stage===4
   $('message').textContent=cleared?(end?'Festival lit · '+flowers.filter(Boolean).length+' gold petals':flowers.at(-1)?'A gold petal for a perfect court.':'Every flame is burning.'):(hint>=0?'Try the mint ring.':board.filter(b=>!b).length+' lamps still dark')
+  if(!history.length&&!cleared&&hint<0&&stage===0)$('message').textContent='Tap a lamp. The + flips its neighbours.'
+  if(!cleared&&history.length&&hint<0){
+    const last=history.at(-1)
+    const {gain,loss}=previewLamp(last)
+    $('message').textContent=board.filter(b=>!b).length+' dark · '+loss+' lit, '+gain+' out on last tap'
+  }
   $('play').hidden=cleared;$('next').hidden=!cleared
   $('next').textContent=end?'Play new courts':'Next court  →'
   $('undo').disabled=$('reset').disabled=!history.length

@@ -1,6 +1,6 @@
 # Echo Tiles · Mirror Tide
 
-**Echo Tiles** · Puzzle · Canvas / DOM · Gameslop 12
+**Echo Tiles** · Puzzle · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/echo-tiles) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Memory players who want a choice of pace and a reason to take risks. Remember a growing underwater pattern, then gamble on recalling it backwards for double points.
 
+## Release 13
+
+Adapted the Dojo recall phase so the first creature tap begins forward input. Reverse shows its actual points, accepted taps colour a direction-aware trail, coral grows each dive and results remember clean dives, reversed dives and session best.
+
+**First move**
+
+Three lives to follow the reef’s light show. Watch, then tap the first creature that lit up.
+
+**Try on a second run**
+
+Play the sequence backwards for double points.
+
+## Design study
+
+[Crypt of the NecroDancer](https://store.steampowered.com/app/247080/) by Brace Yourself Games. Rhythm gives movement a repeatable temporal frame.
+
+**Art experiment**
+
+Keep a fixed underwater window. Use expanding outlines on separate tile shapes with no camera sway.
+
+**Engineering experiment**
+
+Tag each watch cycle with a generation number to cancel stale timers. Limit press to the response window. Compare with [Sinon fake timers](https://github.com/sinonjs/fake-timers/blob/0d19e225dae4fa86c51f63cd11726faf9c8720a0/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[watch L266](index.html#L266), [choose L275](index.html#L275), [press L290](index.html#L290)
+[watch L301](index.html#L301), [choose L310](index.html#L310), [press L325](index.html#L325)
 
 Present a timed sequence, then let the player choose forward recall or a reversed copy for double score.
 
@@ -70,6 +96,6 @@ Check — Advance from watch start to 629, 630, 1170 and 1390 ms, expecting dark
 
 Pause in the middle of a flash and resume. Replay three signs backwards and verify 60 points and an unchanged original sequence.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `echo-tiles`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `echo-tiles`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 20,014 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 21,825 bytes. The release checksum is in [the catalog](../catalog.csv).

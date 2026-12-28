@@ -1,6 +1,6 @@
 # Quiet Field · The Gardener’s Glove
 
-**Quiet Field** · Puzzle · Canvas / DOM · Gameslop 12
+**Quiet Field** · Puzzle · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/quiet-field) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 People who prefer calm deduction, an untimed board and a little insurance. Find every safe plot while deciding whether to save your glove for a mistake or spend it on a survey.
 
+## Release 13
+
+Extended the local deduction rule into a player action. A green carved frame marks numbers whose flags match. Tap the number to open its remaining neighbours together. Wrong flags can cost a glove or end the field.
+
+**First move**
+
+Clear the garden. Watch for thistles. Dig anywhere. Your first plot is safe.
+
+**Try on a second run**
+
+Check your flags, then tap a framed clue to clear.
+
+## Design study
+
+[Hexcells](https://store.steampowered.com/app/265890/) by Matthew Brown. An ambient logic game makes careful observation the activity.
+
+**Art experiment**
+
+Stay overhead. Keep clue numerals above the foliage and give danger flags a distinct triangular outline.
+
+**Engineering experiment**
+
+Validate fresh boards with deducible before exposing controls. Reveal connected zeros through spread in a bounded queue. Compare with [javascript-astar](https://github.com/bgrins/javascript-astar/blob/ef5ec96002f87f8ae9854c9a411e6f482d20ff35/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[around L219](index.html#L219), [spread L225](index.html#L225), [deducible L234](index.html#L234), [plant L250](index.html#L250)
+[around L225](index.html#L225), [spread L231](index.html#L231), [deducible L240](index.html#L240), [plant L256](index.html#L256)
 
 Protect the opening cell and its neighbours, flood open clear patches and simulate local deductions to prefer boards that can be solved logically.
 
@@ -70,6 +96,6 @@ Check — Sample beneath each label at the lightest and darkest paper patches. A
 
 Exercise corner and centre starts on both sizes. Confirm zero adjacent hazards and force exhaustion to test the fallback separately.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `quiet-field`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `quiet-field`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 20,841 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 22,166 bytes. The release checksum is in [the catalog](../catalog.csv).

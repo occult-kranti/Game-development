@@ -88,14 +88,20 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 const root=document.querySelector('#play'),rand=n=>Math.floor(Math.random()*n),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},list=(n,f)=>Array.from({length:n},(_,i)=>f(i)),btn=(id,s,c='',off=false)=>'<button data-act="'+id+'" class="'+c+'" '+(off?'disabled':'')+'>'+s+'</button>',grid=(n,items)=>'<div class="grid" style="--n:'+n+'">'+items.join('')+'</div>',stats=(...parts)=>'<div class="stats">'+parts.map(p=>'<span>'+p+'</span>').join('')+'</div>',note=s=>'<p class="note">'+s+'</p>',svg=(w,h,data)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" class="art">'+data+'</svg>';
 let layout,ended=false;
 function show(html){let old=document.activeElement?.dataset?.act;root.innerHTML=html;document.getElementById('voice').textContent=root.textContent.replace(/\s+/g,' ').slice(0,280);if(old){let next=[...root.querySelectorAll('button:enabled')];(next.find(b=>b.dataset.act===old)||next[0]||root).focus({preventScroll:true})}}
-function finish(win,score,s,extra=''){ended=true;show('<div class="paper stack end"><span class="kicker">'+(win?'Round won':'Round complete')+'</span><h2>'+score+'</h2><p>'+s+'</p>'+extra+grid(2,[btn('again','Retry round'),btn('new','New round','main')])+'</div>')}
+function finish(win,score,s,extra=''){document.dispatchEvent(new Event('gameslop:finish'));ended=true;show('<div class="paper stack end"><span class="kicker">'+(win?'Round won':'Round complete')+'</span><h2>'+score+'</h2><p>'+s+'</p>'+extra+grid(2,[btn('again','Retry round'),btn('new','New round','main')])+'</div>')}
 root.onclick=e=>{let key=e.target.closest('button')?.dataset.act;if(!key)return;if(key==='new'||key==='again'){ended=false;init(key==='new')}else if(!ended)act(key)};
 
-function stamp(v){let fill='#ffda8b';return svg(160,148,'<g fill="'+fill+'"><path d="M52 22H108L101 52Q153 84 109 131H51Q7 84 59 52Z"/><rect x="45" y="15" width="70" height="10" rx="5"/>'+(v&1?'<path d="M45 94Q-9 57 51 56" stroke="'+fill+'" stroke-width="11" fill="none"/>':'')+(v&2?'<path d="M115 94Q169 57 109 56" stroke="'+fill+'" stroke-width="11" fill="none"/>':'')+(v&4?'<path d="M65 17Q80 -10 95 17Z"/>':'')+(v&8?'<rect x="40" y="129" width="80" height="10" rx="4"/>':'')+'</g>')}
+function stamp(v){let fill='#ffda8b';return svg(160,148,'<circle cx="80" cy="74" r="69" fill="#a0532922" stroke="#ffdd7842" stroke-width="4" stroke-dasharray="2 6"/><circle cx="80" cy="74" r="60" fill="none" stroke="#ffdd7840"/><g fill="'+fill+'"><path d="M52 22H108L101 52Q153 84 109 131H51Q7 84 59 52Z"/><rect x="45" y="15" width="70" height="10" rx="5"/>'+(v&1?'<path d="M45 94Q-9 57 51 56" stroke="'+fill+'" stroke-width="11" fill="none"/>':'')+(v&2?'<path d="M115 94Q169 57 109 56" stroke="'+fill+'" stroke-width="11" fill="none"/>':'')+(v&4?'<path d="M65 17Q80 -10 95 17Z"/>':'')+(v&8?'<rect x="40" y="129" width="80" height="10" rx="4"/>':'')+'</g>')}
 let i,pts,peek,msg
-function init(fresh){if(fresh)layout=shuffle([1,2,5,6,9,10,13,14]).slice(0,6).map((v,i)=>{let a=i>2?v^3:v;return [v,a,shuffle([a,a^3,a^(rand(2)?8:4)])]});i=pts=0;peek=true;msg='“Watch the foot of the pot, too.”';draw()}
+let direct,misses
+function init(fresh){if(fresh)layout=shuffle([1,2,5,6,9,10,13,14]).slice(0,6).map((v,i)=>{let a=i>2?v^3:v;return [v,a,shuffle([a,a^3,a^(rand(2)?8:4)])]});i=pts=direct=0;misses=[];peek=true;msg='Remember the handle, lid and base.';draw()}
 function draw(){let [v,a,opts]=layout[i];show(stats('Stamp '+(i+1)+' / 6',i>=3?'Mirror':'Same shape',pts+' correct')+note(msg)+(peek?stamp(v)+btn('turn','Turn over the stamp','main'):'<b>'+(i>=3?'Find the mirror image.':'Find the same pot.')+'</b>'+grid(3,opts.map((s,j)=>btn('v'+j,stamp(s)+'Pot '+(j+1))))))}
-function act(k){if(peek){peek=false;draw();return}let [,a,o]=layout[i],ok=o[+k[1]]===a;pts+=Number(ok);msg=ok?'A clean match.':'Pot '+(1+o.indexOf(a))+' held the original mark.';if(++i===6)return finish(pts>=5,pts+' / 6',msg);peek=true;draw()}
+function act(k){if(peek){peek=false;draw();return}let [,a,o]=layout[i],ok=o[+k[1]]===a;pts+=Number(ok);if(i<3&&ok)direct++
+ let diff=o[+k[1]]^a,part=diff&3?'handle side':diff&4?'lid':'base'
+ if(!ok)misses.push('Stamp '+(i+1)+' · '+part)
+ msg=ok?'A clean match.':'Pot '+(1+o.indexOf(a))+' matched. Check the '+part+'.'
+ if(i===2)msg+=' Now flip just the handle.'
+ if(++i===6)return finish(pts>=5,pts+' / 6',msg,'<p>Direct '+direct+' / 3 · Mirror '+(pts-direct)+' / 3</p><p>'+misses.join(' · ')+'</p>');peek=true;draw()}
 
 init(true);
 

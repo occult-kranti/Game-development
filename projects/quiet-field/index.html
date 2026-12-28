@@ -111,7 +111,7 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 <div id="field" role="group" aria-label="Garden"></div>
 <p id="note" role="status"></p>
 <div class="row" id="tools"><button id="mode">Dig</button><button id="probe">Scan 3×3</button><button id="new" class="primary">New field</button></div>
-<p class="help">Tap or use arrows and Enter to dig. Hold, right-click or press F to flag. Tap Dig to switch tools. Your glove stops one mistake, or spend it with Scan to reveal a patch.</p>
+<p class="help">Tap or use arrows and Enter to dig. Hold, right-click or press F to flag. Tap a framed number to open unflagged neighbours together. A wrong flag can cost your glove. Tap Dig to switch tools. Your glove stops one mistake, or spend it with Scan to reveal a patch.</p>
 
 </main>
 <script>
@@ -171,7 +171,13 @@ function illuminate(){
     box(1,1,98,98,8,lin(0,0,12,96,'#bd986b','#f5dcac','#ffe5b8'))
     grain(4,4,89,88,165,1.8)
     for(let k=0;k<4;k++){const x=9+rnd()*82,h=k%2?87:14;oval(x,h,3+rnd()*3,3,'#ccad7b','#ecd4a1',1,rnd()*4)}
-    if(counts[i])txt(counts[i],50,55,61,tint[counts[i]])
+    if(counts[i]){
+      if(!finished&&frontier(i).length){
+        box(6,6,88,88,11,'#e3f5c1','#29553b',5)
+        for(const x of [16,84])for(const y of [16,84])oval(x,y,5,3,'#3b6234')
+      }
+      txt(counts[i],50,55,61,tint[counts[i]])
+    }
   }else{
     box(1,1,98,97,12,'#374527')
     box(2,1,96,89,11,lin(0,0,70,80,i%2?'#c7de77':'#cee572','#7bb444','#397539'))
@@ -258,6 +264,11 @@ function plant(first){
   }
   started=true
 }
+function frontier(i){
+ const adj=around(i),rest=adj.filter(j=>!flags.has(j)&&!seen.has(j))
+ if(!seen.has(i)||!counts[i]||!rest.length||adj.filter(j=>flags.has(j)).length!==counts[i])return []
+ return rest
+}
 function render(note){
   if(seen.size===n*n-total){
     finished=true;flags=new Set(hazards)
@@ -265,12 +276,15 @@ function render(note){
   }
   cells.forEach((b,i)=>{
     const open=seen.has(i),marked=flags.has(i),flower=finished&&hazards.has(i)
+    if(!finished&&frontier(i).length)b.title='Open unflagged neighbours. Check your flags.'
+    else b.removeAttribute('title')
     b.className=flower?'bloom':open?'open':''
     b.innerHTML=flower?art(thorn):open?(counts[i]||''):art(marked?pennant:leaf)
     b.style.color=open?tint[counts[i]]:''
     b.setAttribute('aria-label','Row '+(1+Math.floor(i/n))+' column '+(1+i%n)+', '+(flower?'thistle':open?counts[i]+' nearby':marked?'flag':'covered'))
   })
-  $('note').textContent=note||'Find the safe plots.'
+  if(finished)document.dispatchEvent(new Event('gameslop:finish'));const ready=!finished&&tool==='dig'&&[...seen].some(i=>frontier(i).length)
+  $('note').textContent=note||(ready?'Tap a framed number to open its neighbours. Check flags first.':'Mark thistles. Numbers include diagonal plots.')
   $('glove').textContent=glove?'Glove ready':'Glove used'
   $('opened').textContent=seen.size+' / '+(n*n-total)+' safe'
   $('count').textContent=flags.size+' / '+total+' flags'
@@ -297,6 +311,19 @@ function act(i,action=tool){
     patch.forEach(j=>flags.delete(j))
     patch.forEach(j=>hazards.has(j)?flags.add(j):spread(j,seen,flags))
     render('Patch surveyed. Glove spent.');return
+  }
+  if(seen.has(i)&&action==='dig'){
+    const rest=frontier(i)
+    if(!rest.length)return
+    for(const j of rest){
+      if(seen.has(j))continue
+      if(hazards.has(j)){
+        if(glove){glove=false;flags.add(j);return render('Wrong flag nearby. Your glove saved you.')}
+        finished=true;return render('A misplaced flag hid a thistle.')
+      }
+      spread(j,seen,flags)
+    }
+    return render('Patch opened · '+seen.size+' safe plots')
   }
   if(flags.has(i)||seen.has(i))return
   if(!started)plant(i)
@@ -329,7 +356,7 @@ function reset(){
     }
     $('field').append(b);return b
   })
-  render('Choose your first plot.')
+  render('Start anywhere. Your first dig is safe.')
 }
 $('probe').onclick=()=>{tool=tool==='scan'?'dig':'scan';render(tool==='scan'?'Choose a centre. Tap Scan again to cancel.':'Dig mode')}
 $('mode').onclick=()=>{tool=tool==='dig'?'flag':'dig';render(tool==='flag'?'Flag mode. Tap a square to mark it.':'Dig mode')}

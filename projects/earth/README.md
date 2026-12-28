@@ -1,6 +1,6 @@
 # Earth Forge
 
-**Earth Forge** · Action · Canvas / DOM · Gameslop 12
+**Earth Forge** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/earth) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Action strategy fans who like to switch lanes and time abilities. Lead three stone riders across lava bridges in a four-on-four siege.
 
+## Release 13
+
+The selected bridge now faces the first attack. A shrinking attack bar, highlighted lane and Tide prompt teach a final-second shield that counters for one hit and refreshes Gale. Results track best counters.
+
+**First move**
+
+Breach the orange gate five times. Start, then tap Tide as the orange bar runs out.
+
+**Try on a second run**
+
+Counter with Tide, then use your refreshed Gale.
+
+## Design study
+
+[Monster Train](https://store.steampowered.com/app/1102190/) by Shiny Shoe. Defending several battlefields forces prioritization.
+
+**Art experiment**
+
+Stack the three bridges vertically against dark rock. Reserve hot lava orange for immediate danger.
+
+**Engineering experiment**
+
+Cache bridge art separately. Let hit resolve a lane in board units before cast commits its effect. Compare with [LDtk](https://ldtk.io/docs/general/intgrid-layers/).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[hit L252](index.html#L252), [cast L258](index.html#L258), [action L272](index.html#L272)
+[hit L255](index.html#L255), [cast L261](index.html#L261), [action L275](index.html#L275)
 
 Resolve opposing riders on a bridge with a shove, a shield that can revive a fallen rider or a gap closing rush.
 
@@ -70,6 +96,6 @@ Check — Rapidly restart during a delayed image load. Check that one current pl
 
 Shield a rider, apply a hit and verify both position and health stay fixed. Revive a fallen rider and check the three second shield.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `earth`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `earth`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 48,827 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 50,737 bytes. The release checksum is in [the catalog](../catalog.csv).

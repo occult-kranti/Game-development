@@ -146,6 +146,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -164,7 +172,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Enter the ruins</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -184,17 +192,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Two flames can break the bars on your way out.", "action": "Swipe to slide towards a flame. Walls stop you.", "mastery": "Reach the green arch in par without undoing a slide."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Enter the ruins"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -207,8 +225,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -233,7 +252,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -260,7 +279,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -306,14 +328,17 @@ function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 const levels=[[9,["#############","#1..#...B..X#","#...#.#.#.#.#","#.#.A...#.#.#","#..##...###.#","#..##...###.#","#...#..2##..#","#S.##.#.###.#","#############"]],[10,["#############","#.1##...#..X#","#...#...##..#","#...#..##...#","#...##..#...#","#.###...#...#","#..###..#...#","#S..A..2B.#.#","#############"]],[11,["#############","#..###..B..X#","#...##..#...#","#...#...#.#.#","#..##.###...#","##..#...#..##","#1..#...#...#","#S..A.2.#...#","#############"]],[12,["#############","###.A...B..X#","##..#..2##.##","#..##.###..##","#.1.#..###..#","#...#...#...#","#...#...#..##","#S..#...#..##","#############"]],[14,["#############","##..A...#..X#","#...#...#...#","#...#.#2B...#","#1..#####.#.#","#...#####...#","###.######..#","#S..#########","#############"]],[15,["#############","#...#...##.X#","#...#...#...#","#...#..##...#","#...#...#...#","#.1##2..#.#.#","##..A...#.#.#","#S..#...B...#","#############"]],[16,["#############","#..1##..B..X#","#.#.###.#..##","#..###..#...#","#..##...#...#","#...#...##..#","##..A.#2#...#","#S.##...#...#","#############"]],[17,["#############","#.###...#..X#","#...#...#..##","##..A.2.#...#","#.1##..##...#","##..#...B..##","#...#...#.###","#S..#...#####","#############"]],[18,["#############","##..#...##.X#","#..##.###...#","##1.A...#...#","###.#...##.##","#...#...##..#","#...#...B...#","#S..#2.##...#","#############"]]]
 const tile=59,X=x=>49+x*tile,Y=y=>47+y*tile
 const bits=k=>(k&1)+((k&2)>>1)
+const solvedCourts=new Set()
 let board,hero,par,moves,undos,past,trail,trailTime,tapOrigin,level
 function info(){return ['Short routes','Tight turns','Long routes'][choice]+' · Collect the flames, break two barricades and slide into the green exit.'}
 function init(){
- level=choice*3+floor(Math.random()*3)
+ const group=choice===2?[7,6,8]:[choice*3,choice*3+1,choice*3+2]
+ const fresh=group.filter(n=>!solvedCourts.has(n))
+ level=fresh.length?fresh[0]:pick(group.filter(n=>n!==level))
  ;[par,board]=levels[level]
  hero=[1,7,0,0];moves=par+6;undos=2;past=[];trailTime=0;tapOrigin=null
 }
-function tip(){return 'Slide to the '+(hero[3]===3?'green arch.':bits(hero[2])===bits(hero[3])?'next flame.':'wooden barricade to break it.')}
+function tip(){if(!past.length)return 'Arrows mark stops. Collect flames to crack wood.';return 'Slide to the '+(hero[3]===3?'green arch.':bits(hero[2])===bits(hero[3])?'next flame.':'wooden barricade to break it.')}
 function slide(board,state,dx,dy){
  let [x,y,flames,walls]=state
  for(let j=0;j<14;j++){
@@ -349,8 +374,10 @@ function handle(k,down){
  message((trail[2]!==hero[2]?'Flame gained! ':'')+(trail[3]!==hero[3]?'Barricade broken. ':'')+tip())
  const escaped=board[hero[1]][hero[0]]==='X'
  if(escaped||!moves){
-  const score=bits(hero[3])*120+(escaped?180+moves*30+undos*15:0)
-  end((escaped?'Escaped in '+(par+6-moves)+' slides. ':'Out of slides. ')+'Shortest route '+par+' · '+score+' points.',score)
+  if(escaped)solvedCourts.add(level)
+  const clean=escaped&&moves>=6&&undos===2
+  const score=bits(hero[3])*120+(escaped?180+moves*30+undos*15+(clean?100:0):0)
+  end((clean?'Perfect route! +100. ':escaped?'Escaped in '+(par+6-moves)+' slides. ':'Out of slides. ')+'Par '+par+' · '+score+' pts · '+solvedCourts.size+'/9 courts.',score)
  }
 }
 function touch(x,y,phase){
@@ -439,6 +466,26 @@ function court(){
  rect(27,535,752,2,'#846854')
  grain(W,H,22)
 }
+function footprints(){
+ for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+  const dest=slide(board,hero,dx,dy),steps=abs(dest[0]-hero[0])+abs(dest[1]-hero[1])
+  if(!steps)continue
+  const color=dest[3]!==hero[3]?'#ff9a73':dest[2]!==hero[2]?hot:'#9ef6ea'
+  for(let j=1;j<steps;j++){
+   const a=hero[0]+dx*j,b=hero[1]+dy*j
+   if(board[b][a]==='.')circ(X(a),Y(b),4,color)
+  }
+  const x=X(dest[0]),y=Y(dest[1])
+  local(x,y,1,Math.atan2(dy,dx),()=>{
+   if('12ABX'.includes(board[dest[1]][dest[0]])){
+    for(const side of [1,-1])line([[-22,side*25],[9,side*25],[24,side*12]],color,4)
+   }else{
+    circ(0,0,18,'#071826bf')
+    line([[-6,-10],[6,0],[-6,10]],color,5)
+   }
+  })
+ }
+}
 function draw(){
  plate('court',level,court)
  for(let y=0;y<9;y++)for(let x=0;x<13;x++){
@@ -448,7 +495,8 @@ function draw(){
    rect(a-25,b-25,50,49,'#122333',[25,25,3,3])
    rect(a-22,b-23,44,46,'#f3d37e',[22,22,3,3])
    rect(a-18,b-19,36,42,grad(b-18,b+22,['#058c8f','#53ffc4','#d7fff3']),[17,17,0,0])
-   text('↑',a,b+5,30,bg)
+   if(hero[3]===3)text('↑',a,b+5,30,bg)
+   else{circ(a,b-5,8,bg,4);rect(a-12,b-3,24,17,bg,3);circ(a,b+4,3,hot)}
   }
   if('12'.includes(cell)&&!(hero[2]&Number(cell)))flame(a,b)
   if('AB'.includes(cell)&&!(hero[3]&(cell==='A'?1:2))){
@@ -457,10 +505,23 @@ function draw(){
    for(let side of [-1,1])line([[a-22,b-20*side],[a+22,b+20*side]],'#5d3227',8)
    for(let p of [-1,1])for(let q of [-1,1])circ(a+p*20,b+q*18,2.7,'#ffbe81')
    circ(a,b,10,'#381c22');circ(a,b,7,'#ffcf61');circ(a,b,3,'#ff8541')
+   if(bits(hero[2])>bits(hero[3])){
+    const crack=[[a+3,b-25],[a-6,b-3],[a+7,b+4],[a-8,b+25]]
+    line(crack,'#442a1c',8);line(crack,'#ffe4a7',4)
+   }
+  }
+ }
+ if(state==='intro'||state==='play')footprints()
+ if(!calm&&trailTime>0&&trail[3]!==hero[3]){
+  const u=1-trailTime/.24
+  for(let j=0;j<14;j++){
+   const a=tau*j/14,r=25+u*50
+   local(X(hero[0])+cos(a)*r,Y(hero[1])+sin(a)*r,1-u,a+u,()=>rect(-8,-4,16,8,j%2?hot:'#cc6535'))
   }
  }
  if(!calm&&trailTime>0)line([[X(trail[0]),Y(trail[1])],[X(hero[0]),Y(hero[1])]],'#ffc16980',15)
- local(X(hero[0]),Y(hero[1]),1,0,()=>{
+ const lag=!calm&&state==='play'&&trailTime>0?(trailTime/.24)**3:0
+ local(X(hero[0])+(lag?(trail[0]-hero[0])*tile*lag:0),Y(hero[1])+(lag?(trail[1]-hero[1])*tile*lag:0),1,0,()=>{
   aura(0,0,54,'#93ffee66');oval(1,18,25,11,'#39222f95')
   poly([[-21,23],[-16,-9],[0,-26],[15,-9],[22,23]],ramp(-20,-4,23,3,'#135367','#3acaac','#b8ffee','#1fa196','#123c53'))
   rect(-14,-10,28,24,bg,9)

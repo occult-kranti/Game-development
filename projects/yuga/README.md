@@ -1,6 +1,6 @@
 # Yuga
 
-**Yuga** · Strategy · Canvas / DOM · Gameslop 12
+**Yuga** · Strategy · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/yuga) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Turn-based strategy players who enjoy planning around a changing shared supply. Draft pairs of offerings and race three rival legends to light eight lamps before dawn.
 
+## Release 13
+
+Surya is highlighted and the first deal always contains the chosen guardian’s next pair. Copied bags preview affordable lights without consuming tokens. The next wick and best chain guide replay.
+
+**First move**
+
+Light eight lamps before three rival legends. Pick Surya to start with the sun element.
+
+**Try on a second run**
+
+Save a spare symbol to light two lamps in one turn.
+
+## Design study
+
+[Slay the Spire](https://store.steampowered.com/app/646570/) by Mega Crit. A deck changes through player choices.
+
+**Art experiment**
+
+Keep rival towers still at dusk. Move a gold glint only between the candidate and its socket.
+
+**Engineering experiment**
+
+Run give on a copied bag to preview the lamp delta. Never spend live tokens on hover. Compare with [Tween.js easing curves](https://github.com/tweenjs/tween.js/blob/main/src/Easing.ts).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[give L349](index.html#L349), [bot L357](index.html#L357)
+[give L353](index.html#L353), [bot L361](index.html#L361)
 
 Evaluate a draft by trying each unclaimed token pair on a copy of the player bag. Completed lamps score most, with partial credit for the next two recipes.
 
@@ -70,6 +96,6 @@ Check — Sample start, maximum scale and settled frames at the narrowest layout
 
 Supply enough tokens to complete two consecutive lamps. Confirm the simulation consumes both pairs and the real bag changes only after selection.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `yuga`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `yuga`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 30,743 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 31,853 bytes. The release checksum is in [the catalog](../catalog.csv).

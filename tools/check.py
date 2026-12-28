@@ -1,4 +1,4 @@
-"""Offline verification for the first HQ release. Executed from any directory."""
+"""Offline verification for the Gameslop HQ release. Executed from any directory."""
 from pathlib import Path
 import subprocess as sp, re, csv, json, sys, zipfile, hashlib, tempfile
 from xml.etree import ElementTree as ET
@@ -96,10 +96,24 @@ rooms=table('reporting/guest-rooms.csv')
 require(len(routes)==len({r['path'] for r in routes})==89 and all(r['matched']=='True' and r['status']=='200' for r in routes),'routes')
 require(len(rooms)==3 and all(r['moveSynced']=='True' and r['closed']=='True' for r in rooms),'rooms')
 print('09 / Historical delivery records: 89 matching endpoints and 3 closed two-seat rooms.')
+iteration='reporting/iteration-13/'
+rounds=table(iteration+'rounds.csv')
+require(len(rounds)==350 and {(r['Game ID'],int(r['Round'])) for r in rounds if r['Result']=='pass'}=={(k,n) for k in ids for n in range(1,11)},'v13 gameplay')
+panel=table(iteration+'panel.csv')
+require(len(panel)==50 and len({r['role'] for r in panel})==5,'panel')
+for role in set(r['role'] for r in panel):
+    require({int(r['round']) for r in panel if r['role']==role}==set(range(1,11)),role)
+require({r['id'] for r in table(iteration+'artdirection.csv')}==ids,'comparison list')
+changes=json.loads((root/iteration/'changes.json').read_text())
+require(set(changes)==ids and all(all(changes[k].get(f) for f in ('stake','action','mastery','change')) for k in ids),'change notes')
+routes=table(iteration+'routes.csv')
+require(len(routes)==len({r['path'] for r in routes})==89 and all(r['matched']=='True' and r['status']=='200' for r in routes),'v13 routes')
+require(all(r['release']=='13' and 'gameslop:finish' in source(r['id']).read_text() for r in catalog),'v13 games')
+print('Release 13 / 35 change notes, 50 panel entries, 350 game checks, 89 matched routes.')
 for line in (root/'releases/SHA256SUMS').read_text().splitlines():
     expected,p=line.split('  ',1)
     require(hashfile(root/p)==expected,p)
-with zipfile.ZipFile(root/'releases/Gameslop-12-offline.zip') as z:
+with zipfile.ZipFile(root/'releases/Gameslop-13-offline.zip') as z:
     require(not z.testzip() and len(z.namelist())==36 and set(z.namelist())=={'index.html'}|{k+'/index.html' for k in ids},'allowlist')
     for k in ids:require(z.read(k+'/index.html')==source(k).read_bytes(),k)
 print('10 / Release: export hashes match. ZIP contains one launcher and 35 identical game files.')

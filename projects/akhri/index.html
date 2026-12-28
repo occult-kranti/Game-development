@@ -102,19 +102,20 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #tell{min-height:28px;line-height:1.22;padding:4px 6px;font-size:clamp(12px,3.3vw,16px)}
 .hand .board canvas{margin-top:-3.9%}
 /* /hand-style */
+#intent{display:flex;justify-content:space-between;align-items:center}#intent strong{opacity:.79}#intent span{display:block;font-size:.88em}#custom{text-align:left;padding-inline:14px;color:var(--mut);font-size:14px}#moves button[data-offer=yes]{border-color:#a4ffe5;background:#174540;color:#d7fff4;box-shadow:inset 4px 0 #74edc8}
 </style></head>
 <body><main>
 <header><div><div class=kicker>The last duel  /  Simultaneous tactics</div><h1>Akhri Yudh</h1></div><div id=hud><output id=turn></output></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
 <p id=handMission>Defeat your rival within nine exchanges.</p>
 <p id=goal>Defeat the rival in 9 exchanges. You both act at once. Read their next move before spending your stamina.</p>
-<section class=row id=loadout><label>Arena <select id=arena aria-label="Arena"><option>Amber Lake</option><option>Moon Vale</option><option>Storm Crown</option></select></label><label>Element <select id=element aria-label="Element"><option>Flame</option><option>Frost</option><option>Wind</option></select></label></section>
+<button id=custom aria-controls=loadout>Change arena or element</button><section class=row id=loadout hidden><label>Arena <select id=arena aria-label="Arena"><option>Amber Lake</option><option>Moon Vale</option><option>Storm Crown</option></select></label><label>Element <select id=element aria-label="Element"><option>Flame</option><option>Frost</option><option>Wind</option></select></label></section>
 <div class=board><canvas width=1440 height=621 tabindex="0" role="img" aria-label="Two swords meet on a stone causeway. The blue fighter on the left is yours. Health and stamina are repeated below."></canvas>
 <div id=veil role=dialog aria-labelledby=result aria-describedby=summary hidden><div><h2 id=result></h2><p id=summary></p><button class=hot id=again>Play again</button><button id=alt hidden></button></div></div>
 </div>
 <p id=tell role=status aria-live=polite></p>
 <div class=bar id=battle><span id=you></span><span id=them></span></div><div id=intent></div><section class=row id=moves></section>
 <small>Tap an action or use 1–4 · The first move locks your arena and element.</small>
-<details><summary>How to play &amp; controls</summary><p>Use your own pace. Every exchange is simultaneous. Your opponent’s current and following actions are visible. Empty their health by exchange 9 while staying alive. A double knockout is a draw.</p><p>Strike costs 2 stamina and deals 3. Guard cancels a normal hit and reflects 1, while restoring 1 stamina. Breathe recovers 3 stamina and heals 1. Enemy jabs pierce Guard, and enemy guards reflect Strike. Your stamina cap is 5.</p><p>Each element can be used once. Flame deals 4. Frost heals 3 and deals 2. Wind restores 3 stamina and deals 2. These attacks bypass Guard, but leave you open to retaliation. Healing happens before damage.</p><p>Amber Lake is the easiest arena. Moon Vale and Storm Crown increase the rival’s health. Change your loadout before the first move or after a duel.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Use your own pace. Every exchange is simultaneous. Your opponent’s current and following actions are visible. Empty their health by exchange 9 while staying alive. A double knockout is a draw.</p><p>Guarding a Cut or Heavy adds 1 damage to a Strike on the very next exchange. A rival Guard can still reflect that Strike. Strike costs 2 stamina and deals 3. Guard cancels a normal hit and reflects 1, while restoring 1 stamina. Breathe recovers 3 stamina and heals 1. Enemy jabs pierce Guard, and enemy guards reflect Strike. Your stamina cap is 5.</p><p>Each element can be used once. Flame deals 4. Frost heals 3 and deals 2. Wind restores 3 stamina and deals 2. These attacks bypass Guard, but leave you open to retaliation. Healing happens before damage.</p><p>Amber Lake is the easiest arena. Moon Vale and Storm Crown increase the rival’s health. Change your loadout before the first move or after a duel.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Choose an arena and an element before your first move. Check the incoming attack before you act. Guard stops Cut and Heavy, but Jab goes through it.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -202,13 +203,18 @@ const palettes=[['#592448','#f28054','#ffc796','#ffefb0','#301d32'],['#131733','
 let zone,el,life,rival,energy,spent,queue,round,playing,maxHP,enemyMax,lastMove,pose,ended
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(){return [0,...shuffle([2,1,3,4]),...shuffle([1,3,0,2])]}
+let riposte=false,combos=0,bestDuel=Infinity,slashTime=1,slashID=0
+$('custom').onclick=()=>{$('custom').hidden=true;$('loadout').hidden=false;$('arena').focus()}
 function setup(retry=false){
+ slashID++;slashTime=1;riposte=false;combos=0
+ $('custom').hidden=false;$('loadout').hidden=true
  clearVeil();zone=$('arena').selectedIndex;el=$('element').selectedIndex;round=0;spent=ended=false
  maxHP=zone===2?7:8;enemyMax=[11,13,14][zone];life=maxHP;rival=enemyMax;energy=3
  if(!retry||!queue)queue=plan()
  lastMove=pose=-1
  $('arena').disabled=$('element').disabled=false
- say(['Amber Lake · Your first opponent.','Moon Vale · Two extra rival health.','Storm Crown · Seven health against fourteen.'][zone])
+ $('custom').textContent=$('arena').value+' · '+$('element').value+'  ›'
+ say('Guard the Cut to charge a stronger Strike.')
  render()
 }
 function mountain(x,y,s,shade,face){
@@ -366,6 +372,19 @@ function fighter(side,move){
 }
 function draw(){
  scene();fighter(0,lastMove);fighter(1,pose)
+ if(riposte){
+   beam(282,219,147,148,'#6debd66f')
+   for(let j=0;j<3;j++)diamond(259+23*j,112,j===1?9:6,j===1?18:12,'#bcffe8')
+ }
+ if(slashTime<1){
+   c.save();c.globalAlpha=1-slashTime
+   let start=lastMove===1?315:400,reach=lastMove===1?410:670
+   let col=lastMove===3?'#ff9f66':lastMove===0?'#fff5bb':'#8df8fb'
+   stroke(col,8,start,303,reach,119)
+   glow((start+reach)/2,210,86,col+'ca')
+   for(let j=0;j<10;j++){let a=j*TAU/10,d=50*slashTime+18;diamond((start+reach)/2+Math.cos(a)*d,210+Math.sin(a)*d,4,9,col)}
+   c.restore()
+ }
  fill('#090819a8',0,0,W,70)
  for(let i=0;i<2;i++){
   let col=i?'#ffae85':'#9bf4ff',x=i?564:27,m=i?enemyMax:maxHP,n=i?rival:life
@@ -381,36 +400,52 @@ function render(){
  $('them').textContent='Rival '+rival+' HP'
  const enemyMove=enemy[queue[round]],next=enemy[queue[round+1]]
  $('intent').textContent=ended?'Duel concluded':('Incoming · '+enemyMove[0]+' ('+enemyMove[2]+')'+(next?'    /    Next · '+next[0]:'    /    Last exchange'))
- if(hand&&!ended){
+ if(!ended){
    $('intent').innerHTML='<div><b>Incoming · '+enemyMove[0]+'</b><span>'+enemyMove[2]+'</span></div><strong>'+(next?'Next · '+next[0]:'Last exchange')+'</strong>'
  }
  const moves=[['Strike','Hit 3 · costs 2'],['Guard','Counter 1 · +1 stamina'],['Breathe','Heal 1 · +3 stamina'],elements[el]]
  moves.forEach(([name,hint],i)=>{
   let b=$('m'+i);b.innerHTML='<b>'+(i+1)+' · '+name+'</b><small>'+(i===3?spent?'Spent':hand?['Pierce 4 · once','Hit 2, heal 3 · once','Hit 2, +3 energy · once'][el]:hint+' · once':hand?['Hit 3 · costs 2','Reflect 1 · gain 1','Heal 1 · gain 3'][i]:hint)+'</small>'
   b.disabled=ended||i===0&&energy<2||i===3&&spent
+  b.dataset.offer=!ended&&((!round&&i===1)||(riposte&&i===0&&queue[round]!==2))?'yes':'no'
+  if(riposte&&i===0)b.lastChild.textContent='Hit 4 · costs 2'
  })
 }
 function play(i){
  if(ended||$('m'+i).disabled)return
+ $('custom').hidden=$('loadout').hidden=true
  $('arena').disabled=$('element').disabled=true
  let foe=queue[round],out=0,incoming=enemy[foe][1],heal=0
  if(i===0){energy-=2;if(foe===2)incoming++;else out=3}
  if(i===1){energy++;if(foe===0||foe===1){incoming=0;out=1}}
  if(i===2){energy+=3;heal=1}
  if(i===3){spent=true;out=el?2:4;if(el===1)heal=3;if(el===2)energy+=3}
+ const combo=riposte&&i===0&&foe!==2
+ if(combo){out++;combos++}
+ riposte=i===1&&(foe===0||foe===1)
  energy=Math.min(5,energy)
  let extra=foe===4&&rival<enemyMax?1:0
  rival=Math.max(0,rival+extra-out)
  let hp=life;life=Math.max(0,Math.min(maxHP,life+heal)-incoming)
  lastMove=i;pose=foe;round++
- say(enemy[foe][0]+' · You '+(life>hp?'+':'')+(life-hp)+' HP. Rival '+(extra-out>0?'+':'')+(extra-out)+' HP.')
+ say((riposte?'Guarded! Strike +1':combo?'Riposte!':enemy[foe][0])+' · You '+(life>hp?'+':'')+(life-hp)+' HP. Rival '+(extra-out>0?'+':'')+(extra-out)+' HP.')
  ended=!life||!rival||round===9
+ if(!low&&!ended){
+   const id=++slashID;let t0;slashTime=0
+   function clash(t){if(id!==slashID||ended)return
+     if(t0===undefined)t0=t
+     slashTime=Math.min(1,(t-t0)/220);draw()
+     if(slashTime<1)requestAnimationFrame(clash)
+   }
+   requestAnimationFrame(clash)
+ }else slashTime=1
  render()
  if(!ended&&$('m'+i).disabled&&document.activeElement===$('m'+i))canvas.focus({preventScroll:true})
  if(ended){
   const title=!life&&!rival?'Double knockout':!rival?'Duel won':!life?'You fell':'Time ran out'
-  const s=$('arena').value+' · '+round+' exchanges. You '+life+' HP, rival '+rival+' HP.'
-  veil(title,s,'Retry pattern',()=>setup(true),'New duel',()=>setup())
+  if(!rival&&life)bestDuel=Math.min(bestDuel,round)
+  const s=$('arena').value+' · '+round+' exchanges. You '+life+' HP, rival '+rival+' HP. Ripostes '+combos+(bestDuel<Infinity?' · Best win in '+bestDuel:'')
+  document.dispatchEvent(new Event('gameslop:finish'));veil(title,s,'Retry pattern',()=>setup(true),'New duel',()=>setup())
  }
 }
 for(let j=0;j<4;j++){let b=document.createElement('button');b.id='m'+j;b.onclick=()=>play(j);$('moves').append(b)}

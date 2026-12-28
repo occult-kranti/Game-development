@@ -145,6 +145,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -163,7 +171,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Start the period</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -183,17 +191,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Bank 900 before the bell. Avoid three catches.", "action": "Throw at a bin while the teacher writes.", "mastery": "Lead a moving bin and bank your streak before amber."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Start class"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -206,8 +224,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -232,7 +251,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -259,7 +278,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -304,18 +326,25 @@ function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 
 const ammo=[['Paper',.24,1,'#fdf9e9'],['Plane',.48,1.5,'#a9dbff'],['Eraser',.72,2,'#f9a495']]
 const bins=[['#80da96',25,62],['#7fcaf8',40,54],['#ffd165',60,47]]
+let stamped,inkMask,comboWins,stampWorth
 let stash,points,chain,catches,tool,aim,shot,reload,teach,watch,feedback,ft,tx,ty,banked
 function init(){
- stash=0;points=0;chain=0;catches=0;tool=0;aim={x:465,y:240};shot=null;reload=0;teach=4.4;watch=0;ft=0;banked=0
+ stamped=0;inkMask=0;comboWins=0;stampWorth=0;stash=0;points=0;chain=0;catches=0;tool=0;aim={x:465,y:240};shot=null;reload=0;teach=4.4;watch=0;ft=0;banked=0
 }
-function tip(){return 'Tap a bin to throw. Bank your streak before the bell. '+catches+' / 3 catches.'}
+function tip(){
+ if(inkMask)return 'Bank +'+stash+' now or hit all three colours for +150.'
+ return 'Tap ahead of a bin · stop at amber. Bank before the bell.'
+}
 function report(s,x=430,y=420){feedback=s;ft=.89;tx=clamp(x,146,704);ty=y;message(s)}
 function bank(){
- if(stash){banked++;report('Banked +'+stash);points+=stash;stash=0;chain=0}
+ if(stash){
+  banked++;stampWorth=stash;stamped=.86;report('Banked +'+stash)
+  points+=stash;stash=0;chain=0;inkMask=0
+ }
  else report('Hit a bin first')
 }
 function caught(){
- catches++;shot=null;stash=0;chain=0;reload=1.35;report('Caught! Streak lost.')
+ catches++;inkMask=0;shot=null;stash=0;chain=0;reload=1.35;report('Caught! Streak lost.')
  if(catches>=3)end('Detention! You banked '+points+' points. Stop when the teacher starts turning.',points)
 }
 function toss(){
@@ -346,10 +375,14 @@ function resolve(){
  let hit=false
  for(let i=0;i<3;i++){
   const [x,y]=target(i),[col,value,radius]=bins[i],d=Math.hypot(shot.x-x,shot.y-y)
-  if(d>radius)continue
+  if(d>radius+(clock<3&&!banked&&!stash?12:0))continue
   hit=true;chain=min(5,chain+1)
   const gain=Math.round((value*ammo[shot.tool][2]+(d<radius*.42?20:0))*(1+.25*(chain-1)))
-  stash+=gain;report((d<radius*.42?'Bullseye! ':'')+'+'+gain,x,y-78);break
+  inkMask|=1<<i
+  const sweep=inkMask===7
+  if(sweep){inkMask=0;comboWins++}
+  stash+=gain+(sweep?150:0)
+  report(sweep?'Trio! +'+(gain+150):(d<radius*.42?'Bullseye! ':'')+'+'+gain,x,y-78);break
  }
  if(!hit){chain=0;report('Miss · aim ahead',shot.x,clamp(shot.y-46,119,403))}
  shot=null
@@ -357,14 +390,14 @@ function resolve(){
 function step(dt){
  const x=Number(held.has('right'))-Number(held.has('left')),y=Number(held.has('down'))-Number(held.has('up'))
  aim.x=clamp(aim.x+x*dt*430,145,810);aim.y=clamp(aim.y+y*dt*380,92,430)
- reload-=dt;teach-=dt;ft-=dt
+ stamped-=dt;reload-=dt;teach-=dt;ft-=dt
  if(teach<=0){
   watch=(watch+1)%3;teach=[rnd(3.8,5.3),1.35,1.7][watch]
   if(watch===2&&shot)caught()
  }
  if(shot){shot.t+=dt;if(shot.t>=ammo[shot.tool][1])resolve()}
  if(ft<=0)message(watch===2?'Eyes front! Wait or bank your points.':watch===1?'Teacher turning! Bank or wait.':tip())
- if(clock>=55)end((points>=900?'You beat the bell! ':'The bell rang. ')+points+' / 900 banked · '+stash+' left at risk.',points)
+ if(clock>=55)end((points>=900?'You beat the bell! ':'The bell rang. ')+points+' / 900 banked · '+comboWins+' trios · '+stash+' left.',points)
 }
 function teacher(){
  local(112,226,1,0,()=>{
@@ -448,12 +481,17 @@ function draw(){
  for(let i=0;i<3;i++){
   const [x,y]=target(i),[col,p,r]=bins[i]
   line([[x,47],[x,y]],'#dbe6be89',3)
+  if(inkMask&&!(inkMask&(1<<i))){
+   aura(x,y,r+40,col+'88')
+   for(let j=0;j<4;j++)local(x,y,1,j*pi/2,()=>line([[-9,-r-13],[0,-r-6],[9,-r-13]],ink,4))
+  }
   local(x,y,1,0,()=>{
    oval(15,10,r+2,r*.85,'#06162975')
    poly([[-r+3,-22],[r-3,-22],[r*.63,r*.8],[-r*.63,r*.8]],ramp(-r,0,r,0,'#204054',col,'#efffec',col,'#23384a'))
    rect(-r,-29,r*2,26,'#272e37',13);rect(-r+4,-25,r*2-8,19,'#32444a',10)
    rect(-r-3,-9,r*2+6,11,col,5);rect(-r,-9,r*2,3,'#fffce788',1)
    text('+'+p,0,r*.36,24,'#1c3638',850)
+   if(inkMask&(1<<i)){circ(0,-18,17,'#16463c');line([[-10,-19],[-3,-13],[10,-26]],ink,4)}
    for(const s of [-1,1])rect(s*(r*.58)-2,6,4,r*.48,'#272e3733',2)
   })
  }
@@ -466,12 +504,28 @@ function draw(){
   text('GOAL  900',0,17,21,'#af3e45',800)
  })
  pill(ammo[tool][0]+'   '+(reload>0?reload.toFixed(1)+'s':'READY'),425,527,250,50,bg,ammo[tool][3],21)
- pill('Bank  +'+stash,700,527,213,48,hot,bg,21)
+ pill('Bank  +'+stash,700,527,213,48,stash?hot:'#294940',stash?bg:ink,21)
+ if(stamped>0)local(150,529,calm?1:1+max(0,stamped-.65)*2,-.12,()=>{
+  rect(-100,-32,200,64,'#ffefc5',5)
+  for(const k of [-1,1])rect(-91,24*k,182,3,'#ab3034')
+  text('SAVED  +'+stampWorth,0,0,23,'#a3292a',900)
+ })
+ if(watch>0){
+  const warn=watch===2?'#ff6654':'#ffcc55'
+  for(const x of [4,W-12])rect(x,0,8,H,warn)
+  rect(0,0,W,6,warn)
+ }
  const col=watch===2?'#ff8f73':ink
  circ(aim.x,aim.y,24,'#142f39ab',5);circ(aim.x,aim.y,24,col,3)
  for(let a=0;a<4;a++)local(aim.x,aim.y,1,a*pi/2,()=>rect(-2,-36,4,17,col))
  if(shot){
   const pct=shot.t/ammo[shot.tool][1],x=425+(shot.x-425)*pct,y=518+(shot.y-518)*pct-(calm?0:sin(pi*pct)*144)
+  const spread=calm?0:sin(pi*pct)
+  oval(x+9,520+(shot.y-495)*pct,13+21*spread,6+2*spread,'#05142655')
+  if(!calm)for(let k=1;k<6;k++){
+   const t=max(0,pct-.04*k)
+   circ(425+(shot.x-425)*t,518+(shot.y-518)*t-sin(pi*t)*144,7-k,'#fffdf187')
+  }
   local(x,y,1.65-pct,calm?0:pct*pi*2,()=>{
    if(shot.tool===1)poly([[0,-23],[17,21],[0,13],[-17,21]],ammo[1][3])
    else if(shot.tool===2){rect(-17,-12,34,24,ammo[2][3],5);rect(-17,-12,9,24,'#fef2dc',4)}

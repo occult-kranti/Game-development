@@ -89,17 +89,32 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 const root=document.querySelector('#play'),rand=n=>Math.floor(Math.random()*n),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},list=(n,f)=>Array.from({length:n},(_,i)=>f(i)),btn=(id,s,c='',off=false)=>'<button data-act="'+id+'" class="'+c+'" '+(off?'disabled':'')+'>'+s+'</button>',grid=(n,items)=>'<div class="grid" style="--n:'+n+'">'+items.join('')+'</div>',stats=(...parts)=>'<div class="stats">'+parts.map(p=>'<span>'+p+'</span>').join('')+'</div>',note=s=>'<p class="note">'+s+'</p>',svg=(w,h,data)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" class="art">'+data+'</svg>';
 let layout,ended=false;
 function show(html){let old=document.activeElement?.dataset?.act;root.innerHTML=html;document.getElementById('voice').textContent=root.textContent.replace(/\s+/g,' ').slice(0,280);if(old){let next=[...root.querySelectorAll('button:enabled')];(next.find(b=>b.dataset.act===old)||next[0]||root).focus({preventScroll:true})}}
-function finish(win,score,s,extra=''){ended=true;show('<div class="paper stack end"><span class="kicker">'+(win?'Round won':'Round complete')+'</span><h2>'+score+'</h2><p>'+s+'</p>'+extra+grid(2,[btn('again','Retry round'),btn('new','New round','main')])+'</div>')}
+function finish(win,score,s,extra=''){document.dispatchEvent(new Event('gameslop:finish'));ended=true;show('<div class="paper stack end"><span class="kicker">'+(win?'Round won':'Round complete')+'</span><h2>'+score+'</h2><p>'+s+'</p>'+extra+grid(2,[btn('again','Retry round'),btn('new','New round','main')])+'</div>')}
 root.onclick=e=>{let key=e.target.closest('button')?.dataset.act;if(!key)return;if(key==='new'||key==='again'){ended=false;init(key==='new')}else if(!ended)act(key)};
 
 const names=['Red','Gold','Blue'],colors=['#f79783','#ffda58','#96ccff']
 let pot,phase,steps,total,trail
-function init(fresh){if(fresh)layout=list(3,k=>{let a;do{a=[3,3,3];for(let i=0;i<4+k;i++){let j=shuffle([0,1,2]).find(j=>a[j]);a[j]--;a[(j+1)%3]++}}while(a.every(v=>v===3));return a});phase=total=0;reset()}
+function poursLeft(start,goal){
+ const pending=[[start,0]],seen=new Set([start.join()])
+ for(const [a,d] of pending){
+    if(a.every((v,i)=>v===goal[i]))return d
+    for(let i=0;i<3;i++)if(a[i]){
+       const b=a.slice();b[i]--;b[(i+1)%3]++
+       if(!seen.has(b.join())){seen.add(b.join());pending.push([b,d+1])}
+    }
+ }
+}
+let par
+function pourNote(){
+ const n=poursLeft(pot,layout[phase])
+ return n+steps>6?'Over budget by '+(n+steps-6)+' · Undo a pour to reroute.':'At least '+n+' pour'+(n===1?'':'s')+' left · '+(6-steps-n)+' spare'
+}
+function init(fresh){if(fresh)layout=list(3,k=>{let a;do{a=[3,3,3];for(let i=0;i<4+k;i++){let j=shuffle([0,1,2]).find(j=>a[j]);a[j]--;a[(j+1)%3]++}}while(a.every(v=>v===3));return a});par=layout.reduce((sum,g)=>sum+poursLeft([3,3,3],g),0);phase=total=0;reset()}
 function reset(){pot=[3,3,3];steps=0;trail=[];draw()}
-function draw(){show(stats('Mural '+(phase+1)+' / 3','Moves '+steps+' / 6','Total '+total)+note('“A single drop can change the whole wall.”')+grid(3,pot.map((v,i)=>btn('b'+i,names[i]+svg(100,132,'<rect x="12" y="10" width="76" height="112" rx="14" fill="#ffffff18" stroke="#cca765" stroke-width="2"/><rect x="7" y="4" width="86" height="9" rx="4" fill="#bf7337"/><rect x="17" y="'+(117-11*v)+'" width="66" height="'+(11*v)+'" rx="7" fill="'+colors[i]+'"/><path d="M26 21V99" stroke="white" opacity=".32" stroke-width="5" stroke-linecap="round"/><path d="M8 '+(117-layout[phase][i]*11)+'h84" stroke="white" stroke-width="3" stroke-dasharray="4 3"/>')+v+' / '+layout[phase][i]+'<small>Pour to '+names[(i+1)%3]+'</small>','',!v)))+btn('undo','Undo pour','',!steps)+'<p>Tap the bowl to pour from. The white line marks the target.</p>')}
+function draw(){show(stats('Mural '+(phase+1)+' / 3','Moves '+steps+' / 6','Total '+total)+note(pourNote())+grid(3,pot.map((v,i)=>btn('b'+i,names[i]+svg(100,132,'<rect x="12" y="10" width="76" height="112" rx="14" fill="#ffffff18" stroke="#cca765" stroke-width="2"/><rect x="7" y="4" width="86" height="9" rx="4" fill="#bf7337"/><rect x="17" y="'+(117-11*v)+'" width="66" height="'+(11*v)+'" rx="7" fill="'+colors[i]+'"/>'+(v?'<ellipse cx="50" cy="'+(117-11*v)+'" rx="32" ry="4" fill="'+colors[i]+'" stroke="#fff9"/>'+list(v,j=>'<circle cx="'+(36+j*13%38)+'" cy="'+(111-j*11)+'" r="'+(j%3+1)+'" fill="#ffffffa1"/>').join(''):'')+'<path d="M26 21V99"  stroke="white" opacity=".32" stroke-width="5" stroke-linecap="round"/><path d="M8 '+(117-layout[phase][i]*11)+'h84" stroke="white" stroke-width="3" stroke-dasharray="4 3"/>')+v+' / '+layout[phase][i]+'<small>Pour to '+names[(i+1)%3]+'</small>','',!v)))+btn('undo','Undo pour','',!steps)+'<p>Tap the bowl to pour from. The white line marks the target.</p>')}
 function act(k){if(k==='undo'){pot=trail.pop();steps--;total--;draw();return}
 let i=+k[1];trail.push([...pot]);pot[i]--;pot[(i+1)%3]++;steps++;total++
-if(pot.every((v,i)=>v===layout[phase][i])){if(++phase===3)return finish(true,total+' pours','The walls shine again. Can you save another drop?');reset()}else if(steps===6)finish(false,phase+' murals','Each wasted drop must travel all the way around.');else draw()}
+if(pot.every((v,i)=>v===layout[phase][i])){if(++phase===3)return finish(true,total+' pours',total===par?'Perfect mix. Every drop took the shortest path.':'Shortest path '+par+' pours. You could save '+(total-par)+'.');reset()}else if(steps===6)finish(false,phase+' murals','Each wasted drop must travel all the way around.');else draw()}
 
 init(true);
 

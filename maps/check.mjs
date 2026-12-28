@@ -65,6 +65,7 @@ for(const {pocket,ball8:[x,y],cut,distance} of maps.cue2.racks){
 assert.deepEqual(maps.earth.lanes,JSON.parse(source('earth').match(/lanes=(\[.*?\])/)[1]))
 assert(source('conf').includes('center=['+maps.conf.center+'],radius='+maps.conf.radius))
 assert(source('mudra').includes('spells='+JSON.stringify(maps.mudra.spells)))
+assert.deepEqual(maps.mudra.centers,[[156,246],[400,246],[644,246]])
 assert.equal(maps['yuga-arena'].lamps.length,8)
 for(const [x,y] of maps['yuga-arena'].lamps)assert(Math.abs(((x-480)/352)**2+((y-285)/203)**2-1)<1e-8)
 const colors=JSON.parse(read('elements/tokens.json')),css=read('elements/themes.css')

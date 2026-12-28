@@ -106,7 +106,16 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
  #mirror{border-color:#f8a5c4;color:#ffcee0}
  #repeat{color:#bae5f6}
 }
-/* End portrait sheet */</style>
+/* End portrait sheet */
+/* Studio 13 */
+
+#track.backward{flex-direction:row-reverse}
+#track i{height:10px}
+#track .cursor{outline:2px solid #7afff5;outline-offset:2px}
+body{background:radial-gradient(ellipse at 50% calc(22% - var(--depth,0)*40%),#145e75,#041429 70%)}
+#scene .pad{touch-action:manipulation}
+
+</style>
 </head>
 <body>
 <main>
@@ -223,6 +232,13 @@ function illuminate(){
      path('M-52 -68q-8 -30 -32 -24M-45 -66q2 -32 24 -38',null,'#bffaff',4)
    }
    C.restore()
+   // A deepening ribbon of reef branches remains behind the label.
+   for(let j=0;j<turn;j++){
+      const nx=148-j*10,ny=157-j%3*6
+      path('M'+nx+' 179q-6 -18 1 -30m-2 13l-8 -9m8 5l8 -11',null,lit?deep:col+'bf',3)
+      circle(nx+1,149,3,lit?deep:col)
+   }
+   if(lit){for(let q=0;q<12;q++){const a=q*Math.PI/6;circle(153*Math.cos(a),153*Math.sin(a),4,'#ffffff99')}}
    circle(-144,-145,23,lit?deep:col)
    txt(i+1,-144,-144,27,lit?'white':'#06182b');txt(names[i].toUpperCase(),0,149,23,lit?'#0a1730':col)
    C.restore()
@@ -248,6 +264,7 @@ const pads=icons.map((art,i)=>{
 function glow(i=-1){pads.forEach((b,j)=>b.toggleAttribute('data-on',i===j))
   illuminate()
 }
+let deepBest=0,cleanDives=0,mirrorWins=0,missedDive=false
 function show(text){
   $('status').textContent=text
   $('round').textContent='Dive '+turn+' / 7'
@@ -256,17 +273,35 @@ function show(text){
   $('pace').textContent='Pace · '+(slow?'Slow':'Normal')
   $('pace').disabled=phase==='watch'
   $('track').innerHTML=Array.from({length:seq.length||2},(_,i)=>'<i class="'+(i<position?'lit':i===position?'cursor':'')+'"></i>').join('')
+  $('track').classList.toggle('backward',phase==='input'&&reversed)
+  if(phase==='input'){
+    for(let k=0;k<position;k++)$('track').children[k].style.background=colors[order[k]]
+  }
+  if(phase==='choose'){
+    $('go').textContent='Forward'
+    $('mirror').textContent='Reverse +'+(seq.length*20)
+  }
+  if(phase==='end')document.dispatchEvent(new Event('gameslop:finish'));if(phase==='end'){
+    deepBest=Math.max(score,deepBest)
+    $('status').textContent=(life?'Clear':'Dive over')+' · '+mirrorWins+' reversed · Best '+deepBest
+  }
   $('go').hidden=['watch','input'].includes(phase)
   $('go').textContent=({ready:'Start dive',next:'Next dive',choose:'Forward ×1',retry:'Retry pattern',end:'Dive again',resume:'Resume'})[phase]||''
   $('mirror').hidden=phase!=='choose'
   $('repeat').hidden=phase!=='choose'||!tokens
   $('repeat').textContent='Replay · '+tokens
-  pads.forEach(b=>b.setAttribute('aria-disabled',String(phase!=='input')))
+  pads.forEach((b,i)=>{
+    b.setAttribute('aria-disabled',String(!['input','choose'].includes(phase)))
+    b.setAttribute('aria-label',names[i]+(phase==='choose'?' · begin forward':''))
+  })
+  if(phase==='choose')$('go').textContent='Forward +'+(seq.length*10)
+  if(phase==='next')$('status').textContent=text+' · '+cleanDives+' clean'
+  document.body.style.setProperty('--depth',String(Math.min(1,(turn-1)/6)))
 }
 function watch(){
   phase='watch';position=0;clearTimeout(off);glow();show('Watch '+seq.length+' flashes')
   function beat(){
-    if(position===seq.length){position=0;phase='choose';show('Which direction?');return}
+    if(position===seq.length){position=0;phase='choose';show('Tap the first creature or choose Reverse');return}
     glow(seq[position]);show((position+1)+' · '+names[seq[position]])
     timer=setTimeout(()=>{glow();position++;show('·');timer=setTimeout(beat,slow?350:220)},slow?950:540)
   }
@@ -279,7 +314,7 @@ function choose(reverse){
   show(reverse?'← Last to first':'First to last →')
 }
 function advance(){
-  if(phase==='end'){seq=[];life=3;tokens=2;turn=1;score=0;phase='ready'}
+  if(phase==='end'){cleanDives=mirrorWins=0;missedDive=false;seq=[];life=3;tokens=2;turn=1;score=0;phase='ready'}
   if(phase==='choose')return choose(false)
   if(phase==='ready'||phase==='next'){
     if(phase==='next')turn++
@@ -288,15 +323,19 @@ function advance(){
   watch()
 }
 function press(i){
+  if(phase==='choose')choose(false)
   if(phase!=='input')return
   clearTimeout(off);glow(i);off=setTimeout(()=>glow(),230)
   if(i!==order[position]){
-    life--;phase=life?'retry':'end';show((life?'Try again':'Dive over')+' · Expected '+names[order[position]])
+    missedDive=true;life--;phase=life?'retry':'end';show((life?'Try again':'Dive over')+' · Expected '+names[order[position]])
     return
   }
   position++
   if(position===seq.length){
     const pts=seq.length*(reversed?20:10)
+    if(!missedDive)cleanDives++
+    if(reversed)mirrorWins++
+    missedDive=false
     score+=pts;phase=turn===7?'end':'next'
     show((phase==='end'?'Seven dives complete':'Clear')+' · +'+pts+' points')
   }else show((reversed?'← Reverse':'Forward →')+' · '+position+' / '+seq.length)
@@ -312,7 +351,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.tagName!=='BUTTON'||pads.includes(e.target)&&phase!=='input')){e.preventDefault();advance()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='watch'){clearTimeout(timer);glow();phase='resume';show('Dive paused')}})
-illuminate();show('Two flashes to start')
+illuminate();show('Watch two flashes, then tap them in order')
 
 
 /* Portrait tools */

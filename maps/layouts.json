@@ -1,6 +1,6 @@
 {
   "cinder": {
-    "source": "projects/cinder/index.html#L306",
+    "source": "projects/cinder/index.html#L328",
     "size": [
       806,
       598
@@ -522,7 +522,7 @@
     ]
   },
   "earth": {
-    "source": "projects/earth/index.html#L242",
+    "source": "projects/earth/index.html#L243",
     "size": [
       960,
       480
@@ -538,7 +538,7 @@
     ]
   },
   "conf": {
-    "source": "projects/conf/index.html#L233",
+    "source": "projects/conf/index.html#L234",
     "size": [
       960,
       536
@@ -550,7 +550,7 @@
     "radius": 126
   },
   "yuga-arena": {
-    "source": "projects/yuga-arena/index.html#L232",
+    "source": "projects/yuga-arena/index.html#L234",
     "size": [
       960,
       570
@@ -592,7 +592,7 @@
     ]
   },
   "mudra": {
-    "source": "projects/mudra/index.html#L302",
+    "source": "projects/mudra/index.html#L324",
     "size": [
       800,
       584
@@ -600,15 +600,15 @@
     "centers": [
       [
         156,
-        253
+        246
       ],
       [
         400,
-        224
+        246
       ],
       [
         644,
-        253
+        246
       ]
     ],
     "spells": [

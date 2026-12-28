@@ -1,6 +1,6 @@
 # One False Seal
 
-**Paint a Patti · Original** · Cards · SVG / DOM · Gameslop 12
+**Paint a Patti · Original** · Cards · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/original) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Logic fans who enjoy spotting a bluff. Spot the lone false claim on a sealed card using two clues from a rival dealer.
 
+## Release 13
+
+Drew paired seal dots so players can check both candidate numbers against the dealer clue. The receipt records the longest streak and every false statement missed.
+
+**First move**
+
+One witness lies. Catch four lies in five hands. Use both clues to tap the impossible claim.
+
+**Try on a second run**
+
+Check both possible numbers before committing.
+
+## Design study
+
+[The Case of the Golden Idol](https://store.steampowered.com/app/1677770/) by Color Gray Games. A mystery asks players to join clues and test a theory.
+
+**Art experiment**
+
+Keep a pair of clues pinned above three short claims. Use an ink underline to trace the decisive phrase after a verdict.
+
+**Engineering experiment**
+
+Enumerate candidate values in init, validate one false claim, then shuffle presentation while retaining immutable claim IDs. Compare with [pixelmatch](https://github.com/mapbox/pixelmatch/tree/40558aa7a835ce822771b564c88b644b455627df#readme).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L94](index.html#L94), [draw L95](index.html#L95), [act L96](index.html#L96)
+[init L103](index.html#L103), [draw L104](index.html#L104), [act L105](index.html#L105)
 
 Build two consecutive candidate numbers and three shuffled statements with exactly one contradiction. Reveal why the selected statement succeeds or fails.
 
@@ -70,6 +96,6 @@ Check — Sample beneath each label at the lightest and darkest paper patches. A
 
 Enumerate hidden numbers 1 through 9. Confirm the candidates contain the answer, parity identifies one candidate and just one claim is false.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `original`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `original`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 38,577 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 39,254 bytes. The release checksum is in [the catalog](../catalog.csv).

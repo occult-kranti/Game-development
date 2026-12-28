@@ -1,6 +1,6 @@
 # The Dawn Route
 
-**ANDOLAN** · Strategy · SVG / DOM · Gameslop 12
+**ANDOLAN** · Strategy · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/andolan) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Spatial puzzle fans and civic strategy players. Place five neighbourhood meetings so every street can keep its morning bus.
 
+## Release 13
+
+Adapted the kitchen queue feasibility search to forecast whether a selected meeting can still save all six bus lines. Start at a viable ward. Striped and solid signature bars distinguish projected and committed coverage.
+
+**First move**
+
+Asha has five meetings to save six bus lines. Tap a ward to preview its signatures.
+
+**Try on a second run**
+
+Finish a row and a column in the same meeting.
+
+## Design study
+
+[Mini Metro](https://store.steampowered.com/app/287980/) by Dinosaur Polo Club. Drawing and revising transit connections is the core action.
+
+**Art experiment**
+
+Lock a north-up street plan. Outline connected roads in a solid stroke and leave broken routes dashed.
+
+**Engineering experiment**
+
+Build a temporary coverage mask with light and compare count against the committed road set. Compare with [Citygen](https://github.com/hxtnv/citygen/blob/main/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[light L97](index.html#L97), [count L98](index.html#L98), [init L99](index.html#L99)
+[light L107](index.html#L107), [count L108](index.html#L108), [init L109](index.html#L109)
 
 Project one neighbourhood meeting onto a copied grid, adding two locally and one orthogonally. Count completed rows and columns independently.
 
@@ -70,6 +96,6 @@ Check — Test at the narrowest layout with two adjacent selected cells and long
 
 Preview the top right corner on an empty board. Only indices 2, 1 and 5 may change, with index 2 gaining two.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `andolan`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `andolan`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 48,892 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 50,540 bytes. The release checksum is in [the catalog](../catalog.csv).

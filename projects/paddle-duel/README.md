@@ -1,6 +1,6 @@
 # Paddle Duel · Break Point
 
-**Paddle Duel** · Sports · Canvas / DOM · Gameslop 12
+**Paddle Duel** · Sports · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/paddle-duel) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Solo players and pairs sharing a keyboard or touchscreen. Build power through two returns and choose when to unleash a faster shot.
 
+## Release 13
+
+Adapted Cue Circuit trajectory preview into a folded rail prediction for early Club returns. A landing ring changes colour when covered. Court rails count points and the result tracks longest rallies and angled smashes.
+
+**First move**
+
+First to five takes the court. Serve, then drag your paddle to meet the ball.
+
+**Try on a second run**
+
+After two returns, arm a smash and hit with the tip.
+
+## Design study
+
+[Rocket League®](https://store.steampowered.com/app/252950/) by Psyonix LLC. Simple controls support expressive physics competition.
+
+**Art experiment**
+
+Orient the rally vertically on phones. Paint a static court, a short velocity trail and bright paddle edges.
+
+**Engineering experiment**
+
+Bind each contact to its first paddle in grab. Rotate pointers and scene by inverse transforms and clear both on cancel. Compare with [transformation-matrix](https://github.com/chrvadala/transformation-matrix/blob/3017e9653bc7c60443c2d4b9eb36f63929da3450/src/inverse.js#L6-L20).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[grab L298](index.html#L298), [step L262](index.html#L262), [arm L253](index.html#L253), [grab override L372](index.html#L372)
+[grab L329](index.html#L329), [step L291](index.html#L291), [arm L281](index.html#L281), [grab override L403](index.html#L403)
 
 Lock each pointer to a paddle, steer returns by hit position and bank two successful contacts for a stronger shot.
 
@@ -70,6 +96,6 @@ Check — Sweep five trajectories across each paddle tip at normal and powered s
 
 Drag two pointers across the divider in local mode. Neither should swap sides. Charge twice and verify the next armed return clears that charge.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `paddle-duel`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `paddle-duel`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 21,829 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 23,266 bytes. The release checksum is in [the catalog](../catalog.csv).

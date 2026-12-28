@@ -1,6 +1,6 @@
 # Orbit Guard · Solar Reserve
 
-**Orbit Guard** · Action · Canvas / DOM · Gameslop 12
+**Orbit Guard** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/orbit-guard) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Arcade players who enjoy tracking moving targets and timing limited protection. Steer a shield through three meteor waves and bank a gold catch for an all-around pulse.
 
+## Release 13
+
+Projected incoming rocks to the shield boundary, including drift in the final wave. Added segmented wave progress and five hull beads. The summary separates unassisted central catches, chain length and best score.
+
+**First move**
+
+Protect the planet through three meteor waves. Drag the arc onto a rock’s dotted path.
+
+**Try on a second run**
+
+Save a gold pulse for rocks coming from both sides.
+
+## Design study
+
+[Super Hexagon](https://store.steampowered.com/app/221640/) by Terry Cavanagh. Minimal action places emphasis on timing and shape.
+
+**Art experiment**
+
+Centre the planet and align threat wedges on radii. Keep the background still and distinguish gold catches by a hollow core.
+
+**Engineering experiment**
+
+Convert aim to a normalized angle. Resolve wraparound across zero and consume the charge only once through spend. Compare with [D3 Shape · arc](https://github.com/d3/d3-shape/blob/48978638595cf677f6e6c0bdf195e132568fca58/src/arc.js#L88-L113).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[aim L300](index.html#L300), [step L269](index.html#L269), [spend L268](index.html#L268)
+[aim L333](index.html#L333), [step L300](index.html#L300), [spend L299](index.html#L299)
 
 Steer a shield with pointer angle and test incoming rocks inside a radial band. Gold pickups store one two second pulse that covers all angles.
 
@@ -70,6 +96,6 @@ Check — Check an unsupported device, a valid result and an invalidated sample.
 
 At radius 170 place rocks on opposite sides of the angle wrap. A 0.51 radian separation should catch, while 0.53 should miss without a pulse.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `orbit-guard`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `orbit-guard`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 18,452 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 19,896 bytes. The release checksum is in [the catalog](../catalog.csv).

@@ -1,6 +1,6 @@
 # Kat Gaya
 
-**Kat Gaya** · Racing · Canvas / DOM · Gameslop 12
+**Kat Gaya** · Racing · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/kat) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who enjoy lane racing, dry humour and short score runs. Race an auto through three Indian cities where a longer clean streak makes each yellow ticket more valuable.
 
+## Release 13
+
+Start in Mumbai with a centre pickup. A projected lane guide and pickup sparks track progress. Five slips without honking or crashing pay ₹300 extra, so clearing traffic has a cost.
+
+**First move**
+
+Your auto has 90 seconds to earn ₹2,000. Tap a lane to collect a yellow slip.
+
+**Try on a second run**
+
+Collect five slips without a crash or honk for ₹300.
+
+## Design study
+
+[Race The Sun](https://store.steampowered.com/app/253030/) by Flippfly LLC. A forward race makes survival compete with collecting boosts.
+
+**Art experiment**
+
+Keep the auto low in frame. Compress background spacing toward the horizon and reserve yellow for tickets.
+
+**Engineering experiment**
+
+Seed traffic gaps ahead of step. Smooth steering independently of the city scenery scroll. Compare with [tilekiln](https://github.com/godofecht/tilekiln/tree/e5c37006b847f7ef0190652a44a3a4fbbf0922b0#readme).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[handle L312](index.html#L312), [step L321](index.html#L321)
+[handle L341](index.html#L341), [step L351](index.html#L351)
 
 Generate three lane traffic with one lane clear of cars in each new batch. A timed horn removes cars from the target lane while preserving tickets.
 
@@ -70,6 +96,6 @@ Check — Enable reduced motion before opening the game. Turn it on again during
 
 Activate the horn with a ticket and cars in different lanes. Keep the ticket and adjacent car, remove the eligible car and block immediate repeat use.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `kat`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `kat`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 30,469 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 33,513 bytes. The release checksum is in [the catalog](../catalog.csv).

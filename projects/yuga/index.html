@@ -114,6 +114,7 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #picks button:disabled{opacity:.62}
 .hand #picks button:disabled small{text-decoration:line-through}
 /* /hand-style */
+#picks button[data-flame=yes]{border-color:#ffe091;background:linear-gradient(#614124,#3e2427);box-shadow:inset 0 0 18px #ffc55333}#picks button[data-flame=yes] small{color:#ffe594;font-weight:800}@media(prefers-reduced-motion:no-preference){#picks [data-flame=yes] svg{animation:ignite .38s ease-out}@keyframes ignite{from{transform:translateY(5px);opacity:.45}}}
 </style></head>
 <body><main>
 <header><div><div class=kicker>The evening of eight lights</div><h1>Yuga</h1></div><div id=hud><output id=round>Choose a legend</output></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
@@ -313,7 +314,7 @@ function draw(){
     circle('#ffcb37',x,y-6,7)
     diamond(x,y-10,5,10,'#fff8b2');circle('#fffde3',x,y-6,3)
    }
-   else circle('#87576a',x,y-6,3)
+   else if(mine&&j===p.lit){glow(x,y-9,28,'#ffb030a8');diamond(x,y-10,6,10,'#ffe680')}else circle('#87576a',x,y-6,3)
    poly(on?grad(y,y+10,'#ffec9e','#d56818','#ffcb59'):'#84626e',x-18,y,x+18,y,x+8,y+9,x-8,y+9)
    stroke(on?'#ffeab5':'#aa8190',3,x-18,y,x+18,y)
   }
@@ -331,15 +332,18 @@ function draw(){
 function button(html,title,fn){
  let el=document.createElement('button');el.innerHTML=html;el.setAttribute('aria-label',title);el.onclick=fn;$('picks').append(el);return el
 }
+let chainBest=0,lastGain=0
 function home(){
  players=[];playing=finished=false;round=0;clearVeil()
  $('goal').textContent='Light 8 lamps before three rival legends. Pick a guardian to begin.'
  $('round').textContent='Choose a legend';$('picks').replaceChildren();$('stock').hidden=true
  for(let i=0;i<4;i++)button(icon(i)+'<b>'+names[i]+'</b><small>+'+elements[i]+'</small>',names[i]+' gains '+elements[i],()=>begin(i)).className='guardian'
  $('guide').innerHTML='<small>Choose a guardian with 1–4 or tap a card.</small>'
- say('Your guardian adds a free token in rounds 2, 5, 8 and 11.');draw()
+ $('picks').firstChild.dataset.flame='yes'
+ say('Start with Surya for Sun, or choose another element.');draw()
 }
 function begin(id){
+ chainBest=lastGain=0
  clearVeil();picked=id;round=0;blessing=true;playing=true;finished=false
  players=Array.from({length:4},(_,i)=>({id:(id+i)%4,lit:0,bag:[0,0,0,0]}))
  $('goal').textContent='Light 8 lamps first. Matching pairs are spent automatically. Keep unused tokens for the next lamp.'
@@ -369,7 +373,12 @@ function next(){
  if(round%3===2)for(let p of players)give(p,[p.id])
  cards=[];let bag=Array.from({length:12},(_,i)=>i%4)
  function take(){return bag.splice(Math.floor(Math.random()*bag.length),1)[0]}
- for(let i=0;i<5;i++)cards.push({t:[take(),take()]})
+ if(round===1){
+   const t=pair(players[0])
+   for(const k of t)bag.splice(bag.indexOf(k),1)
+   cards.push({t})
+ }
+ for(let i=cards.length;i<5;i++)cards.push({t:[take(),take()]})
  const first=(round-1)%4
  if(first)for(let j=first;j<4;j++)bot(j)
  if(players[0].lit===8){finishRound();return}
@@ -385,11 +394,14 @@ function render(){
  $('picks').replaceChildren()
  cards.forEach((v,i)=>{
   let text=v.t.map(k=>elements[k]).join(' + ')
+  const test={...p,bag:[...p.bag]};give(test,v.t)
+  const gain=test.lit-p.lit
   let el=button('<div class=tokens>'+v.t.map(icon).join('')+'</div><small>'+(v.owner||'Pick '+(i+1))+'</small>',text+(v.owner?' taken by '+v.owner:''),()=>choose(i))
   el.disabled=!!v.owner
+  if(!v.owner&&gain&&!finished){el.dataset.flame='yes';el.lastChild.textContent='+'+gain+' lit';el.setAttribute('aria-label',text+' · lights '+gain)}
  })
  let words=t=>t.map(i=>elements[i]).join(' + ')
- say('Light now · '+words(pair(p))+(p.lit<7?'    /    Next · '+words(later):'    /    Final lamp'))
+ say((lastGain>1?'Chain +'+lastGain+'! · ':'Now · ')+words(pair(p))+(p.lit<7?'    /    Next · '+words(later):'    /    Final lamp'))
  $('guide').innerHTML='<small>Tap an available pair or press 1–5.'+(round%3===2?' Free '+elements[p.id]+' added.':'')+'</small>'
  const inv=document.createElement('button');inv.textContent=blessing?'Invoke exact pair · 1':'Invoke spent';inv.disabled=!blessing;inv.onclick=()=>choose(-1);$('guide').append(inv);draw()
  if(hand)$('guide').firstChild.textContent=round%3===2?'Free '+elements[p.id]+' added':'Pick a pair'
@@ -397,9 +409,10 @@ function render(){
 }
 function choose(i){
  if(!playing||finished||i<0&&!blessing||i>=0&&(!cards[i]||cards[i].owner))return
- let p=players[0]
+ let p=players[0],before=p.lit
  if(i<0){blessing=false;give(p,pair(p))}
  else{cards[i].owner='You';give(p,cards[i].t)}
+ lastGain=p.lit-before;chainBest=Math.max(chainBest,lastGain)
  finishRound()
 }
 function finishRound(){
@@ -407,10 +420,10 @@ function finishRound(){
  for(let j=1;j<(first||4);j++)bot(j)
  let best=Math.max(...players.map(p=>p.lit))
  if(best===8||round===12){
-  finished=true;render()
+  document.dispatchEvent(new Event('gameslop:finish'));finished=true;render()
   for(let el of document.querySelectorAll('#picks button,#guide button'))el.disabled=true
   const winners=players.filter(p=>p.lit===best),won=winners.includes(players[0])
-  let msg=winners.map(p=>p===players[0]?'You':names[p.id]).join(' & ')+' · '+best+' lamps in '+round+' rounds'
+  let msg=winners.map(p=>p===players[0]?'You':names[p.id]).join(' & ')+' · '+best+' lamps in '+round+' rounds · Best chain '+chainBest+(blessing?' · Invoke saved':'')
   say(msg);veil(won?winners.length===1?'A new age':'Shared dawn':'Dawn breaks',msg,'Play again',()=>begin(picked),'Change legend',home)
  }else next()
 }

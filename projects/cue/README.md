@@ -1,6 +1,6 @@
 # Cue Circuit
 
-**Cue Circuit** · Sports · Canvas / DOM · Gameslop 12
+**Cue Circuit** · Sports · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/cue) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Trick-shot fans and puzzle players who like to solve routes by sight. A single cue ball links glowing checkpoints and banks around electric bumpers across five neon tables.
 
+## Release 13
+
+Forecast marks reachable rings from a cloned cue. Rebound and link ripples show collisions. A one-shot clear stores one automatic rewind for a shot without progress. Aces and launch records survive between courses.
+
+**First move**
+
+Five circuits. Ten shots. Reach each diamond. Aim through ring 1 and launch.
+
+**Try on a second run**
+
+Clear a circuit in one shot to bank a free rewind.
+
+## Design study
+
+[Peglin](https://store.steampowered.com/app/1296610/) by Red Nexus Games Inc.. Orb trajectories affect multiple pegs in a shot.
+
+**Art experiment**
+
+Lock the camera to a single table. Number targets and leave the reflection path quieter than the ball.
+
+**Engineering experiment**
+
+Reuse move inside forecast on cloned state. Stop the preview at the first bank on low-power phones. Compare with [pooltool](https://github.com/ekiefl/pooltool/tree/b0d23067c9eb6002397da577217f83af9a1b9bc3#readme).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[move L261](index.html#L261), [forecast L279](index.html#L279)
+[move L262](index.html#L262), [forecast L280](index.html#L280)
 
 Use the same reflected motion calculation for a projected dotted path and the live ball. Truncate the guide after its first rebound plus 190 distance units.
 
@@ -70,6 +96,6 @@ Check — Replay a fixed break at 30, 60 and 120 Hz. Compare pocket order and st
 
 Aim directly into a bumper. Compare the first reflected sample with a live simulation at 1 over 240 second steps, then check the original particle stayed put.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `cue`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `cue`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 30,335 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 32,023 bytes. The release checksum is in [the catalog](../catalog.csv).

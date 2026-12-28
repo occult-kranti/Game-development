@@ -6,14 +6,14 @@
 
 | Data | Source in HQ | How to use it |
 | --- | --- | --- |
-| cinder.levels | [levels and slide](../projects/cinder/index.html#L306) | Nine 13 × 9 boards. For column x and row y the cell centre is (49 + 59x, 47 + 59y). Match each board to court-01.svg through court-09.svg. |
+| cinder.levels | [levels and slide](../projects/cinder/index.html#L328) | Nine 13 × 9 boards. For column x and row y the cell centre is (49 + 59x, 47 + 59y). Match each board to court-01.svg through court-09.svg. |
 | afterglow.fields | [load, at and valid](../projects/afterglow/index.html#L189) | Every route is both a list of valid cells and one complete traversal. For row-major key k, use k modulo columns and floor(k / columns). Gaps are absent. Put the beacon on the last cell. Keep the route order out of player hints. |
 | cue.circuits | [maps, load and move](../projects/cue/index.html#L242) | Five layouts with cue start, ordered rings, pocket and circular bumpers. Bounds are left, right, top and bottom for the cue centre. Bumper triples include radius. Add the cue radius only for bumper contact. See circuit-01.svg through circuit-05.svg. |
 | cue2.racks | [positions and place](../projects/cue2/index.html#L244) | Five base setups. The pocket is a zero-based index. Compute the bearing a from the 8 to that pocket, then subtract 30 units along a and distance units along a + cut from the 8. Cuts use radians. See check.mjs for the formula before mirroring. |
-| earth.lanes | [lane centres](../projects/earth/index.html#L242) and [gate paint](../projects/earth/index.html#L439) | Stamp the bridge centred on each of the three y values. The gate markers are separate from the round ornaments. |
-| conf.center | [summit definition](../projects/conf/index.html#L233) | A 126-unit radius marks the scoring circle. Keep the pulsing attack ranges separate. |
-| yuga-arena.lamps | [lamps](../projects/yuga-arena/index.html#L232) and [withinReach](../projects/yuga-arena/index.html#L260) | Eight clockwise positions starting at the top. The visit order changes per runner. The 57-unit strike limit includes its boundary. |
-| mudra.centers | [spells](../projects/mudra/index.html#L302) and [pavilion placement](../projects/mudra/index.html#L438) | Use three anchors and apply one spell vector modulo four to all three lantern values. |
+| earth.lanes | [lane centres](../projects/earth/index.html#L243) and [gate paint](../projects/earth/index.html#L459) | Stamp the bridge centred on each of the three y values. The gate markers are separate from the round ornaments. |
+| conf.center | [summit definition](../projects/conf/index.html#L234) | A 126-unit radius marks the scoring circle. Keep the pulsing attack ranges separate. |
+| yuga-arena.lamps | [lamps](../projects/yuga-arena/index.html#L234) and [withinReach](../projects/yuga-arena/index.html#L263) | Eight clockwise positions starting at the top. The visit order changes per runner. The 57-unit strike limit includes its boundary. |
+| mudra.centers | [spells](../projects/mudra/index.html#L324) and [pavilion placement](../projects/mudra/index.html#L472) | Use three anchors and apply one spell vector modulo four to all three lantern values. |
 
 ## Try the rule module
 

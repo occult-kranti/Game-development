@@ -1,6 +1,6 @@
 # Ctrl + Alt + Detention
 
-**Ctrl + Alt + Detention** · Arcade · Canvas / DOM · Gameslop 12
+**Ctrl + Alt + Detention** · Arcade · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/detention) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who like skill shots and choosing when to cash out. Score paper tricks in a classroom where the hardest decision is when to bank the streak.
 
+## Release 13
+
+Hit three different bins before banking to add 150 at risk. Checked bins and highlighted targets show the remaining colours. A cast shadow, paper trail and ink stamp separate throws from successful deposits.
+
+**First move**
+
+Bank 900 before the bell. Avoid three catches. Throw at a bin while the teacher writes.
+
+**Try on a second run**
+
+Hit all three bins before banking for 150 extra.
+
+## Design study
+
+[OlliOlli World](https://store.steampowered.com/app/1190170/) by Roll7. A chain of expressive tricks sustains forward flow.
+
+**Art experiment**
+
+Fix the view across the desks. Stretch the paper shadow along the arc and mark banked points with an ink stamp.
+
+**Engineering experiment**
+
+Separate resolve from bank so an interrupted animation cannot count a trick twice. Record both point totals independently. Compare with [Bézier.js](https://github.com/Pomax/bezierjs/blob/4e767299184ab4079dc8d7c970020103db14f431/src/bezier.js#L240-L257).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[toss L321](index.html#L321), [target L339](index.html#L339), [resolve L345](index.html#L345), [bank L313](index.html#L313)
+[toss L350](index.html#L350), [target L368](index.html#L368), [resolve L374](index.html#L374), [bank L339](index.html#L339)
 
 Record the aim and tool at launch, sample moving destinations on arrival and accumulate unbanked rewards that the player can secure separately.
 
@@ -70,6 +96,6 @@ Check — Sweep the target across the screen and just beyond reach. The elbow sh
 
 Launch at a moving bin and change tools midflight. The original multiplier must apply. Bank twice and check that the second action adds zero.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `detention`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `detention`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 34,242 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 36,967 bytes. The release checksum is in [the catalog](../catalog.csv).

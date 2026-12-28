@@ -1,6 +1,6 @@
 # The Indigo Table
 
-**Paint a Patti · Full Deck** · Cards · SVG / DOM · Gameslop 12
+**Paint a Patti · Full Deck** · Cards · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/clay) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Card players who like deduction and measured risk. Trade painted tiles to score 20 in five hands, or risk a blind swap for a two-point bonus.
 
+## Release 13
+
+Applied the original seal parity clue to calculate every possible hidden swap from visible tiles. Offers now show a blind score range including the bonus, visible pattern names and a five-hand results receipt with a session record.
+
+**First move**
+
+Five hands to make 20 at the indigo table. Pick a tile to see what a swap would score.
+
+**Try on a second run**
+
+Risk a blind tile when two bonus points could win it.
+
+## Design study
+
+[Balatro](https://store.steampowered.com/app/2379780/) by LocalThunk. Hand patterns become scoring combinations.
+
+**Art experiment**
+
+Frame tiles tightly against matte indigo. Put the bonus under the matching shapes instead of in a corner.
+
+**Engineering experiment**
+
+Call score on a prospective swap and preserve concealed values until the player commits. Compare with [D3 Ease curves](https://github.com/d3/d3-ease/tree/4a37057588130cd791ebaaaf079f1a8f9be2b88e/src).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[score L124](index.html#L124), [swap L131](index.html#L131), [init L115](index.html#L115)
+[score L148](index.html#L148), [swap L155](index.html#L155), [init L139](index.html#L139)
 
 Rank a hand of three tiles and preview a substitution without mutating it. The deal generator rejects five hand sets whose visible choices cannot reach 20.
 
@@ -70,6 +96,6 @@ Check — Test a cold AVIF decode and a failed-decode fallback on a target phone
 
 Score a same suit run in reverse order and expect five points. Preview each slot and compare the original hand with a saved copy.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `clay`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `clay`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 76,343 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 77,876 bytes. The release checksum is in [the catalog](../catalog.csv).

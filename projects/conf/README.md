@@ -1,6 +1,6 @@
 # Confluence
 
-**Confluence** · Action · Canvas / DOM · Gameslop 12
+**Confluence** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/conf) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who like short team tactics, movement and area control. Command a four-person crew in a mountain contest where the team with more people on the summit scores.
 
+## Release 13
+
+Take summit starts and steers directly to the centre. Occupancy dots and a charge ring show progress. A three-second uncontested lead with the captain inside grants a temporary shield once per hold. The summary compares continuous holds.
+
+**First move**
+
+Outnumber orange on the summit for 15 seconds. Tap Take summit to run into the gold ring.
+
+**Try on a second run**
+
+Stay ahead in the ring for 3 seconds to earn a shield.
+
+## Design study
+
+[Brawlhalla](https://store.steampowered.com/app/291550/) by Blue Mammoth Games. Multiplayer platform combat turns positioning into pressure.
+
+**Art experiment**
+
+Anchor a wide mountain profile around the summit ring. Offset allied markers so crowd size remains countable.
+
+**Engineering experiment**
+
+Derive ring occupation once per pulse. Dispatch cast separately so crowd animations cannot add occupants. Compare with [SAT.js](https://github.com/jriecken/sat-js/blob/20e612681d1f9eabc9ea34dc98c4d27f985ffec6/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[pulse L246](index.html#L246), [cast L259](index.html#L259)
+[pulse L249](index.html#L249), [cast L262](index.html#L262)
 
 Push enemies radially away from the acting character and temporarily interrupt their movement. A separate team rally protects against the rival pulse.
 
@@ -70,6 +96,6 @@ Check — Rapidly restart during a delayed image load. Check that one current pl
 
 Place enemies at the actor centre and 175 and 176 units away. Only the 175 unit target should receive the player impulse.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `conf`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `conf`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 47,832 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 49,404 bytes. The release checksum is in [the catalog](../catalog.csv).

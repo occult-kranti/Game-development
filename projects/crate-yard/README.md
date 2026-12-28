@@ -1,6 +1,6 @@
 # Crate Yard · Manifest 05
 
-**Crate Yard** · Puzzle · Canvas / DOM · Gameslop 12
+**Crate Yard** · Puzzle · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/crate-yard) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Route planners who like a puzzle they can undo one step at a time. Sort symbol-marked cargo across five docks before the last ship leaves.
 
+## Release 13
+
+Replaced fixed-prefix hints with a bounded A* search using reverse push distances from the current worker and ordered crate positions. The first push button is marked and Route highlights the next direction after detours.
+
+**First move**
+
+Load five docks before the ship leaves. Swipe to push a crate towards its matching mark.
+
+**Try on a second run**
+
+Match par without Route to earn a cargo seal.
+
+## Design study
+
+[Unpacking](https://store.steampowered.com/app/1135690/) by Witch Beam. A physical placement puzzle gives every object a destination.
+
+**Art experiment**
+
+Use an overhead dock with embossed marks on both crates and destinations. Keep slot contours visible behind movers.
+
+**Engineering experiment**
+
+Store one delta per move. Restore the last crate and worker position together on undo. Compare with [LDtk](https://ldtk.io/docs/general/intgrid-layers/).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[move L286](index.html#L286), [undo L296](index.html#L296)
+[move L298](index.html#L298), [undo L308](index.html#L308)
 
 Apply a directional step or a single crate push and keep a snapshot of the player and boxes for undo. Warn about trapped corners.
 
@@ -70,6 +96,6 @@ Check — On Arrival show a reachable push from the starting square, then wall o
 
 Push into another box and check history stays unchanged. Undo a valid push and verify the player and every crate return together.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `crate-yard`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `crate-yard`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 21,173 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 23,195 bytes. The release checksum is in [the catalog](../catalog.csv).

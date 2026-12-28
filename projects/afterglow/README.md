@@ -1,6 +1,6 @@
 # Earth Forge · Afterglow
 
-**Earth Forge · Afterglow** · Action · Canvas / DOM · Gameslop 12
+**Earth Forge · Afterglow** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/afterglow) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who like compact, untimed route puzzles. Carry fire over three volcanic fields where each stone can hold the flame only once.
 
+## Release 13
+
+The first safe step glows. Crossed stones char, and landing sparks respect motion preferences. A star offers a short route challenge in each field. Finishing unlocks reverse routes with the same legal moves.
+
+**First move**
+
+Carry one ember across three lava fields. Tap the glowing stone beside your ember.
+
+**Try on a second run**
+
+Beat all three star deadlines on the way back.
+
+## Design study
+
+[LYNE](https://store.steampowered.com/app/266010/) by Thomas Bowker. Connecting shapes to fill a board converts navigation into deduction.
+
+**Art experiment**
+
+Frame the complete lava field. Darken spent stones with char marks and leave the exit visually distinct from the path.
+
+**Engineering experiment**
+
+Compute neighbours with valid. Push visited cells onto a compact history so back can restore exactly the last trail segment. Compare with [javascript-astar](https://github.com/bgrins/javascript-astar/blob/ef5ec96002f87f8ae9854c9a411e6f482d20ff35/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[valid L203](index.html#L203), [move L315](index.html#L315), [back L312](index.html#L312)
+[valid L219](index.html#L219), [move L347](index.html#L347), [back L344](index.html#L344)
 
 Grow a nonrepeating path through selected cells. Reaching the exit early or running out of valid neighbours closes the path and offers limited undo.
 
@@ -70,6 +96,6 @@ Check — Compare cycle count across a lane before accepting a smaller asset. Co
 
 Attempt a row wrap and a revisit, then enter the exit early. Undo must reopen input and remove only the final cell.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `afterglow`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `afterglow`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 43,248 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 45,002 bytes. The release checksum is in [the catalog](../catalog.csv).

@@ -10,6 +10,7 @@ rules=[
  ('assets/scenes','*.svg','Scene','Editable wide background','Keep its viewBox. Prefix IDs before inlining.'),
  ('renders/covers','*.webp','Cover','Catalog and project brief','Use the matching game ID.'),
  ('renders','*.png','Review image','Material or scene comparison','Match exposure and camera before judging changes.'),
+ ('renders','*.webp','Canvas study','Review gameplay silhouettes','Compare to runtime with DOM controls and real phone scaling.'),
  ('figma','*.svg','Design board','Import to Figma for layout studies','Inspect layer names and typography after import.'),
  ('maps','*.svg','Map diagram','Court route or pool path study','Rebuild with the original coordinate system.'),
  ('maps','*.json','Map data','Layout geometry and anchors','Run the solver when changing coordinates.'),

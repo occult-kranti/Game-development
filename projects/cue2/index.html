@@ -118,7 +118,7 @@ canvas:focus-visible{outline-offset:-4px}
 <p id=tell role=status aria-live=polite></p>
 <section class="row" id="controls"><button id=left class=fix aria-label="Aim counterclockwise">↶</button><button id=right class=fix aria-label="Aim clockwise">↷</button><label>Power <b id=pct></b><input id=power aria-label="Shot power" type=range min=15 max=100 step=1 value=62></label><button id=shoot class="hot fix">Shoot</button><button type=button class=handOnly id=fine aria-pressed=false>Fine aim</button></section></div>
 <small>Touch or drag to aim · ← → rotate · Shift for precision · ↑ ↓ power · Space fires</small>
-<details><summary>How to play &amp; controls</summary><p>Each rack gives you one shot. The house then plays the same layout. Your goal is to pocket the black 8 without scratching. If you both sink it, the cue ball closer to the center earns more points.</p><p>A pot scores 100 to 130 points depending on cue control. A miss scores up to 99 based on the 8’s distance from the nearest pocket. Missing the 8 entirely or losing your cue ball scores zero. Positive ties go to you. A scoreless rack goes to the house.</p><p>Tap the table or drag to aim. Use ↶ ↷ or the arrow keys for small adjustments. Hold Shift with the arrows for extra precision. Adjust power using the slider or up and down. Press Space or tap Shoot. Use Fine aim for smaller turns on a phone.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Each rack gives you one shot. The house then plays the same layout. Your goal is to pocket the black 8 without scratching. If you both sink it, the cue ball closer to the center earns more points.</p><p>Gold seals track pots that leave the white inside the inner ring. A pot scores 100 to 130 points depending on cue control. A miss scores up to 99 based on the 8’s distance from the nearest pocket. Missing the 8 entirely or losing your cue ball scores zero. Positive ties go to you. A scoreless rack goes to the house.</p><p>Tap the table or drag to aim. Use ↶ ↷ or the arrow keys for small adjustments. Hold Shift with the arrows for extra precision. Adjust power using the slider or up and down. Press Space or tap Shoot. Use Fine aim for smaller turns on a phone.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Each rack uses the same setup for both players. Sink the 8 or leave it closer to a pocket. Tap Fine to trim your shot angle.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -248,9 +248,10 @@ const positions=[
  [4,395,308,.44,200],
  [2,709,176,-.42,263]
 ]
-function start(flip=0){score=[0,0];rack=0;arrangement=flip;place(false)}
+let mark=null,contactGlow=0,precision=0,matchPts=0,tableHigh=0
+function start(flip=0){precision=matchPts=0;score=[0,0];rack=0;arrangement=flip;place(false)}
 function place(bot){
- clearVeil();done=moving=false;house=bot;contact=false;lock(bot)
+ clearVeil();if(!bot)mark=null;contactGlow=0;done=moving=false;house=bot;contact=false;lock(bot)
  let [idx,x,y,cut,z]=positions[rack], [px,py]=pockets[idx]
  if(arrangement%2){x=W-x;px=W-px;cut*=-1}
  if(arrangement%4>=2){y=H-y;py=H-py;cut*=-1}
@@ -262,11 +263,11 @@ function place(bot){
  if(!house){
   angle=Math.atan2(y-Y,x-X);setPower(54)
   $('mine').textContent='You · at the table';$('machine').textContent='House · waiting'
-  say(hand?'Aim at the 8. Leave the white near centre.':rack===0?'Start straight. Leave the white near the center for bonus points.':'Aim the green arrow toward a pocket. The closer your cue stops to center, the higher the pot bonus.')
+  say(rack===0?'First cut is lined up. Tap Shoot to face the house.':'Pot the 8. Finish the white inside the inner ring for a gold seal.')
   draw()
  }else{
   $('mine').textContent='You · '+player.n+' pts';$('machine').textContent='House · shooting'
-  say('House shot from your starting positions…')
+  say(player.note==='scratch'?'Scratch. The house wins ties at zero.':'House turn · The mint ghost marks your finish.')
   angle=aim+[.008,-.003,.007,-.006,.004][rack];launch([657,808,735,623,865][rack])
  }
 }
@@ -362,6 +363,19 @@ function guide(){
 }
 function draw(){
  cloth();ring('#ffdf8e55',480,258,80,3);ring('#ffdf8e44',480,258,160,2);if(!moving&&!done&&!house)guide()
+ if(!house&&!done){
+   circle('#ffd66612',480,258,80);diamond(480,258,6,6,'#ffe09490')
+   for(let i=0;i<12;i++){
+    let a=TAU*i/12
+    diamond(480+80*Math.cos(a),258+80*Math.sin(a),3,3,'#ffdd89b8')
+   }
+ }
+ if(house&&mark){
+   c.save();c.setLineDash([5,7]);stroke('#aaffd683',2,480,258,mark.x,mark.y)
+   ring('#7effc9',mark.x,mark.y,18,4);c.restore()
+   circle('#8afdd445',mark.x,mark.y,14)
+ }
+ if(contactGlow>0&&!low){c.save();c.globalAlpha=contactGlow/.18;ring('#ffffdf',balls[1].x,balls[1].y,15+(.18-contactGlow)*82,3);c.restore()}
  for(let b of balls)if(!b.out){
   let {x,y,n}=b
   beam(x+3,y+10,26,18,'#000712ca');oval('#06112475',x+2,y+6,R+1,R-.5)
@@ -379,6 +393,7 @@ function draw(){
  }
 }
 function step(dt){
+ contactGlow=Math.max(0,contactGlow-dt)
  let play=balls.filter(b=>!b.out)
  for(let b of play){
   b.x+=b.vx*dt;b.y+=b.vy*dt
@@ -394,7 +409,7 @@ function step(dt){
   dx/=z;dy/=z;let overlap=(R*2-z)*.5
   a.x-=dx*overlap;a.y-=dy*overlap;b.x+=dx*overlap;b.y+=dy*overlap
   let imp=((a.vx-b.vx)*dx+(a.vy-b.vy)*dy)*.978
-  if(imp>0){contact=true;a.vx-=imp*dx;a.vy-=imp*dy;b.vx+=imp*dx;b.vy+=imp*dy}
+  if(imp>0){contactGlow=.18;contact=true;a.vx-=imp*dx;a.vy-=imp*dy;b.vx+=imp*dx;b.vy+=imp*dy}
  }
  if(elapsed>9||balls.every(b=>b.out||Math.hypot(b.vx,b.vy)<3))settle()
 }
@@ -413,15 +428,22 @@ function evaluate(){
 }
 function settle(){
  moving=false;let shot=evaluate()
- if(!house){player=shot;done=true;requestAnimationFrame(()=>place(true));return}
+ if(!house){
+  if(!ball.out)mark={x:ball.x,y:ball.y}
+  matchPts+=shot.n
+  if(shot.note==='pot'&&Math.hypot(ball.x-480,ball.y-258)<=80)precision++
+  player=shot;done=true;requestAnimationFrame(()=>place(true));return}
  done=true;let won=player.n>=shot.n&&player.n>0
  score[won?0:1]++
  let final=score.some(v=>v>=3)
  let msg='You '+player.n+' ('+player.note+') · House '+shot.n+' ('+shot.note+')'
+ if(final)tableHigh=Math.max(tableHigh,matchPts)
+ msg+=player.n===shot.n?(won?' · Positive tie goes to you.':' · No score favours the house.'):player.note==='scratch'?' · Keep the cue out.':player.note==='pot'?' · Centre bonus +'+(player.n-100):' · Shorten the cut.'
+ msg+=final?' '+matchPts+' pts · Best '+tableHigh+' · '+precision+' gold seals.':precision?' · '+precision+' gold seals':''
  $('machine').textContent='House · '+shot.n+' pts'
  $('tally').textContent='You '+score[0]+'   ·   '+score[1]+' House'
  say(msg)
- if(final)veil(won?'Match won':'House wins',msg,'Rematch',()=>start(arrangement),'Mirror table',()=>start(arrangement+1))
+ if(final)document.dispatchEvent(new Event('gameslop:finish'));if(final)veil(won?'Match won':'House wins',msg,'Rematch',()=>start(arrangement),'Mirror table',()=>start(arrangement+1))
  else veil(won?'Rack won':'House takes the rack',msg,'Next rack',()=>{rack++;place(false)})
 }
 start()

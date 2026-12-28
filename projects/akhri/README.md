@@ -1,6 +1,6 @@
 # Akhri Yudh
 
-**Akhri Yudh** · Action · Canvas / DOM · Gameslop 12
+**Akhri Yudh** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/akhri) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who enjoy readable combat, resource puzzles and short tactical duels. A nine-exchange duel lets you see your opponent’s next two moves before committing your own.
 
+## Release 13
+
+A default Flame duel shows Guard against Cut, with arena selection tucked away. Blocking Cut or Heavy charges one immediate four-damage riposte. A rival Guard can still reflect it. Slash feedback and best victory length track progress.
+
+**First move**
+
+Nine exchanges left to settle the duel. Guard the opening Cut.
+
+**Try on a second run**
+
+Follow a block with a Strike unless they Guard.
+
+## Design study
+
+[Into the Breach](https://store.steampowered.com/app/590380/) by Subset Games. Short tactical turns ask players to reason about enemy threats.
+
+**Art experiment**
+
+A fixed duel profile separates the current and future move by size and depth. Use distinct stance silhouettes.
+
+**Engineering experiment**
+
+Build a two-slot intent strip from plan. Keep play as the sole resolver so its readout cannot reroll during selection. Compare with [Sinon fake timers](https://github.com/sinonjs/fake-timers/blob/0d19e225dae4fa86c51f63cd11726faf9c8720a0/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[plan L204](index.html#L204), [play L393](index.html#L393)
+[plan L205](index.html#L205), [play L414](index.html#L414)
 
 Generate a nine exchange rival schedule and resolve both moves together, including stamina, healing, reflection and one elemental burst.
 
@@ -70,6 +96,6 @@ Check — Compare channel key counts and file bytes, then sample every display f
 
 Set both actors to lethal range and resolve a shared knockout. Replay the same queue and verify the opening move remains Cut.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `akhri`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `akhri`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 30,579 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 32,697 bytes. The release checksum is in [the catalog](../catalog.csv).

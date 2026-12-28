@@ -111,7 +111,7 @@ dialog.portraitHelp button{width:100%;min-height:48px;font-size:16px;background:
 <div id="message" role="status"><b id="headline"></b><span id="sub"></span></div></div>
 <div id="buttons"><button id="boost1">Smash · D</button><button id="go">Serve</button><button id="boost2">Smash · ←</button></div>
 <p id="task">First to 5 wins. Two returns charge a smash. Arm it to power your next hit.</p>
-<p class="help">Drag your half up or down. Left uses W / S and D, right uses ↑ / ↓ and ←. Hit near the paddle tips to steer. Space serves or pauses.</p>
+<p class="help">Drag your half up or down. Left uses W / S and D, right uses ↑ / ↓ and ←. In Club, meet the landing ring on early returns. Hit near the tips to steer. Space serves or pauses.</p>
 
 </main>
 <script>
@@ -198,9 +198,37 @@ const stadium=mural(W,H,(C,{rnd,path,circle,oval,box,lin,rad,glow,txt,grain})=>{
   }
   glow(684,301,260,'#fff7a814')
 })
+let longest=0,sessionLongest=0,angleShots=0
+// Preview a club return against the inner rails without changing the ball.
+function returnGuide(b){
+ if(!b||b.vx>=0||b.x<=69)return null
+ const t=(69-b.x)/b.vx
+ const rail=450,travel=b.y-27+b.vy*t
+ let u=((travel%(2*rail))+2*rail)%(2*rail)
+ return 27+Math.min(u,2*rail-u)
+}
 function paint(){
   const {path,circle,oval,box,lin,rad,glow}=workshop(ctx)
   ctx.drawImage(stadium,0,0)
+  for(let i=0;i<2;i++){
+    for(let k=0;k<5;k++){
+      const raised=points[i]>k, x=i?812-k*42:88+k*42
+      for(const edge of [9,495]){
+        box(x-16,edge-4,32,8,3,raised?(i?'#ffc495':'#96ffc8'):'#072e34','#092936',1)
+        if(raised)box(x-12,edge-3,23,2,1,'#fff8cc')
+      }
+    }
+  }
+  if(state==='live'&&mode==='easy'&&rally<3){
+    const impactY=returnGuide(ball)
+    if(impactY!==null){
+      const ok=Math.abs(y[0]-impactY)<=half+10
+      const cue=ok?'#91ffc7':'#ffda69'
+      glow(70,impactY,48,cue+'59')
+      circle(70,impactY,14,null,cue,3)
+      path('M108 '+(impactY-10)+'l-15 10 15 10',null,cue,4)
+    }
+  }
   for(let i=0;i<2;i++){
     const x=px[i],t=y[i]-half
     const color=i?'#ff884c':'#82ffb5'
@@ -238,7 +266,7 @@ function ui(text,detail){
 }
 function reset(){
   cancelAnimationFrame(frameId);keys={};hands.clear()
-  state='ready';turn=1;points=[0,0];charge=[0,0];armed=[false,false];y=[252,252];trail=[];ball=null
+  longest=angleShots=0;state='ready';turn=1;points=[0,0];charge=[0,0];armed=[false,false];y=[252,252];trail=[];ball=null
   ui('First to five',mode==='two'?'Two players · one screen':'You play on the left');paint()
 }
 function play(){
@@ -253,10 +281,11 @@ function play(){
 function arm(i){if(state==='live'&&charge[i]===2){armed[i]=true;ui()}}
 function point(winner){
   points[winner]++;turn=winner?1:-1
-  state=points[winner]===5?'finished':'serve'
+  if(points[winner]===5)document.dispatchEvent(new Event('gameslop:finish'));state=points[winner]===5?'finished':'serve'
   const who=winner?(mode==='two'?'Right':'CPU'):'Left'
   ball=null;trail=[];keys={};hands.clear()
-  ui(who+(state==='finished'?' wins!':' scores'),rally+' returns · '+points.join(' – '))
+  sessionLongest=Math.max(sessionLongest,longest)
+  ui(who+(state==='finished'?' wins!':' scores'),state==='finished'?'Longest rally '+longest+' · Best '+sessionLongest+' · '+angleShots+' angled smashes':rally+' returns · '+points.join(' – '))
 }
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
 function step(dt){
@@ -283,6 +312,8 @@ function step(dt){
     const angle=clamp((b.y-y[side])/half,-1,1)*.93
     const speed=Math.min(690,405+23*rally)+(armed[side]?205:0)
     b.x=edge;b.vx=sign*speed*Math.cos(angle);b.vy=speed*Math.sin(angle)
+    if(armed[side]&&Math.abs(angle)>.65)angleShots++
+    longest=Math.max(longest,rally+1)
     b.power=armed[side];charge[side]=armed[side]?0:Math.min(2,charge[side]+1);armed[side]=false;rally++;ui()
   }
   if(b.x< -12||b.x>912)point(b.x<0?1:0)
@@ -337,7 +368,7 @@ reset()
  title.id='portraitHelpTitle'
  info.setAttribute('aria-labelledby',title.id)
  const done=make('button','Back to game')
- info.append(title,make('p',"Green plays at the bottom. Slide left or right anywhere on the lower half to steer. In local play, coral uses the upper half. Tap Smash after two returns to power your next hit. A hit near the tip changes the angle."))
+ info.append(title,make('p',"Green plays at the bottom. Slide left or right anywhere on the lower half to steer. In local play, coral uses the upper half. In Club a landing ring predicts early returns. Tap Smash after two returns to power your next hit. A hit near the tip changes the angle."))
 
  info.append(done)
  document.body.append(info)
@@ -360,7 +391,7 @@ reset()
    $('opponent').textContent=mode==='two'?(compact()?'TOP':'RIGHT'):'CPU'
    cv.setAttribute('aria-label',compact()?'Slide across the lower half for green. Coral uses the upper half in local play.':fieldLabel)
    if(compact()){
-     if(state==='ready')$('sub').textContent=mode==='two'?'Drag across your half. Green below, coral above. Two returns charge a smash.':'Slide across the lower half to steer. Two returns charge your smash.'
+     if(state==='ready')$('sub').textContent=mode==='two'?'Drag across your half. Green below, coral above. Two returns charge a smash.':mode==='easy'?'Slide below the net. Meet the ring on early returns.':'Slide across the lower half. Two returns charge a smash.'
      if(state==='serve'||state==='finished')$('headline').textContent=$('headline').textContent.replace(/^Left /,mode==='two'?'Bottom ':'Green ').replace(/^Right /,'Top ')
      for(const i of [0,1])if(i===0||mode==='two')$('boost'+(i+1)).textContent=armed[i]?'Armed':mode==='two'?(i?'Top hit':'Bottom hit'):'Smash'
    }else{

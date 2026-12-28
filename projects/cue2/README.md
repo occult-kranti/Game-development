@@ -1,6 +1,6 @@
 # Cue Circuit · 2D
 
-**Cue Circuit · 2D** · Sports · Canvas / DOM · Gameslop 12
+**Cue Circuit · 2D** · Sports · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/cue2) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Pool players who like short head-to-head challenges. A best-of-five precision match gives you and the house one shot each on the black 8.
 
+## Release 13
+
+The inner ring awards a precision seal for a pot with the white left inside. The house turn shows a mint ghost of the player’s final position. Impact glow, tie explanations, centre bonuses and a match high score distinguish outcomes.
+
+**First move**
+
+One shot each. Take three racks from the house. Aim straight at the black 8 and shoot.
+
+**Try on a second run**
+
+Sink the 8 and leave the white near centre for a bonus.
+
+## Design study
+
+[Pool Nation](https://store.steampowered.com/app/254440/) by Cherry Pop Games. Cue sports turn precision and comparison into the attraction.
+
+**Art experiment**
+
+Hold the same overhead lens for both turns. Overlay faint dashed endpoints after the shot to explain the score difference.
+
+**Engineering experiment**
+
+Keep a single rack snapshot for both place calls. Have evaluate produce one categorical result and compare scores only in settle. Compare with [pooltool](https://github.com/ekiefl/pooltool/tree/b0d23067c9eb6002397da577217f83af9a1b9bc3#readme).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[place L252](index.html#L252), [evaluate L407](index.html#L407), [settle L414](index.html#L414)
+[place L253](index.html#L253), [evaluate L422](index.html#L422), [settle L429](index.html#L429)
 
 Recreate the same rack for the player and the house, then compare shots using distinct scratch, miss, near miss and pot scores.
 
@@ -70,6 +96,6 @@ Check — Compare a two-cushion cut and a slide that breaks wood. Keep every con
 
 Place the cue exactly at the centre after a legal pot and expect 130 points. Sink the cue as well and expect zero.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `cue2`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `cue2`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 32,930 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 34,273 bytes. The release checksum is in [the catalog](../catalog.csv).

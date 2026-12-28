@@ -1,6 +1,6 @@
 # Mudra Garden
 
-**Mudra Garden** · Action · Canvas / DOM · Gameslop 12
+**Mudra Garden** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/mudra) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 People who like small logic puzzles, quiet garden scenes and no reaction timer. Use three poses to light the garden pavilions without a fourth flame putting a lantern out.
 
+## Release 13
+
+All three cards now show the resulting lantern values using the same calculation that commits a move. Coral zeroes warn of overflow. Aligned pavilions have empty sockets and flame sparks.
+
+**First move**
+
+Give each garden lantern exactly three flames. Tap a pose to light the lanterns it marks.
+
+**Try on a second run**
+
+Solve at par. A fourth flame resets a lantern.
+
+## Design study
+
+[The Witness](https://store.steampowered.com/app/210970/) by Thekla, Inc.. Environmental puzzles can teach through recurring visual rules.
+
+**Art experiment**
+
+Arrange pavilions along one consistent baseline. Give every flame an empty socket and preserve the pose silhouette at phone width.
+
+**Engineering experiment**
+
+Build the reverse lookup once from the final arrangement. Sample a precise starting distance and derive a legal hint from the same table. Compare with [TinyColor](https://github.com/bgrins/TinyColor/blob/b49018c9f2dbca313d80d7a4dad25e26143cfe01/README.md#L442-L478).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L314](index.html#L314), [handle L321](index.html#L321), [route setup L303](index.html#L303)
+[init L338](index.html#L338), [handle L345](index.html#L345), [route setup L325](index.html#L325)
 
 Build a reverse breadth first table from the three lamp goal. Sample states at an exact move distance and look up the next hint or a budget failure.
 
@@ -70,6 +96,6 @@ Check — Place green and red neighbours on black and white backdrops and zoom t
 
 For every reachable nonterminal key apply its recorded hint. Verify the new key has distance one less. Exhaust the budget on an unsolved position.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `mudra`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `mudra`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,317 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 33,494 bytes. The release checksum is in [the catalog](../catalog.csv).

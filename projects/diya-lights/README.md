@@ -1,6 +1,6 @@
 # Diya Lights · Petal Courts
 
-**Diya Lights** · Puzzle · Canvas / DOM · Gameslop 12
+**Diya Lights** · Puzzle · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/diya-lights) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who enjoy untimed spatial puzzles and short move challenges. Fill five courtyards with light by combining straight and diagonal flames.
 
+## Release 13
+
+Applied the ANDOLAN neighbourhood preview to each lamp. Focus shows gains and losses, the last tap leaves a petal ring and the first court highlights one opening move.
+
+**First move**
+
+Five dark courtyards need your lamps. Tap a lamp to flip it and its marked neighbours.
+
+**Try on a second run**
+
+Finish at par without Guide to win a gold petal.
+
+## Design study
+
+[Hexcells](https://store.steampowered.com/app/265890/) by Matthew Brown. A restrained logic grid supports careful deduction.
+
+**Art experiment**
+
+Use nested courtyard borders and sculpted petal shapes. Signal lamp states by silhouette and luminance.
+
+**Engineering experiment**
+
+Cache affected neighbours for each cell. Apply flip only when the selection is confirmed. Compare with [TinyColor](https://github.com/bgrins/TinyColor/blob/b49018c9f2dbca313d80d7a4dad25e26143cfe01/README.md#L442-L478).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[affected L223](index.html#L223), [flip L229](index.html#L229), [begin L238](index.html#L238)
+[affected L236](index.html#L236), [flip L242](index.html#L242), [begin L264](index.html#L264)
 
 Build a solvable toggle field by starting lit and applying reversible moves. Each tile can affect orthogonal or diagonal neighbours.
 
@@ -70,6 +96,6 @@ Check — Delete one status dot in a fixture. The dedicated crop must fail the c
 
 Flip an edge tile twice and compare the complete board. Replay the recorded scramble on the starting board and expect every lamp lit.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `diya-lights`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `diya-lights`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 19,753 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 21,146 bytes. The release checksum is in [the catalog](../catalog.csv).

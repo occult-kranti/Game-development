@@ -1,6 +1,6 @@
 # Gate Flight
 
-**Gate Flight** · Arcade · Canvas / DOM · Gameslop 12
+**Gate Flight** · Arcade · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/flight) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Precision players and anyone looking for a 30-second flying challenge. Line up ten mountain gates and hit their centres for double points.
 
+## Release 13
+
+The first gate lines up horizontally. Optional stars before gates 3, 6 and 9 pay 150 each only when the following ring is cleared. Contrails and ring fragments mark movement and crossings.
+
+**First move**
+
+Thread seven of ten mountain gates. Tap the white ring to steer the gold sight.
+
+**Try on a second run**
+
+Pick up a star and make the gate to keep its bonus.
+
+## Design study
+
+[Thumper](https://store.steampowered.com/app/356400/) by Drool. High speed and rhythm can reinforce anticipation.
+
+**Art experiment**
+
+Use atmospheric mountain layers behind crisp gate edges. Keep the reticle stable when a near miss lands.
+
+**Engineering experiment**
+
+Project successive gate radii from one elapsed time. Judge centre accuracy at the crossing instant between frames. Compare with [Delatin](https://github.com/mapbox/delatin/blob/master/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L311](index.html#L311), [step L331](index.html#L331), [gate L410](index.html#L410)
+[init L334](index.html#L334), [step L366](index.html#L366), [gate L457](index.html#L457)
 
 Choose ten gates and sample aim every three seconds. Distance determines a perfect, ordinary or missed crossing with a limited streak bonus.
 
@@ -70,6 +96,6 @@ Check — Replay one wave on 60 Hz and high-refresh hardware. Check that repeate
 
 At the same crossing time test offsets of 20, 21, 68 and 69 units. Expect perfect, clear, clear and miss in independent trials.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `flight`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `flight`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,705 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 35,073 bytes. The release checksum is in [the catalog](../catalog.csv).

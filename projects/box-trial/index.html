@@ -146,6 +146,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -164,7 +172,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Start trial</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -184,17 +192,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Reflect five of eight shots to pass the trial.", "action": "Dash to the striped pad. Counter on green.", "mastery": "Dash twice to reach a distant pad before the shot."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Launch trial"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -207,8 +225,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -233,7 +252,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -260,7 +279,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -304,9 +326,10 @@ function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 
 
 const launcher={x:320,y:29},limit=8,coral='#ff875a'
+let echo,perfectCount,spentGuard
 let pos,pad,from,dash,shot,returning,defend,total,score,round,speed,hit,verdict,jump,path
 function init(){
- pos={x:320,y:365};round=1;total=0;score=0;jump=0;dash=0;defend=0;path=[]
+ echo=false;perfectCount=0;spentGuard=0;pos={x:320,y:365};round=1;total=0;score=0;jump=0;dash=0;defend=0;path=[]
  next()
 }
 function next(){
@@ -316,6 +339,7 @@ function next(){
   const dist=Math.hypot(pad.x-old.x,pad.y-old.y)
   if(dist>195&&dist<448)break
  }
+ if(round===1)pad={x:476,y:221}
  speed=4.5-.28*(round-1);shot=speed;returning=0;hit=false;verdict='';defend=0
 }
 function info(){return (choice?'Train in an angled projection. ':'Train from above. ')+intro}
@@ -326,9 +350,10 @@ function strike(success){
  const precise=shot<=.2&&success
  returning=1.12
  if(hit){score+=precise?180:100;total++}
+ if(precise){echo=true;perfectCount++}
  verdict=hit?precise?'Perfect return · +180':'Return · +100':'Missed the shot'
  path.push(hit)
- message(verdict)
+ message(precise?'Perfect +180 · one early counter forgiven.':verdict)
 }
 function jumpTo(x,y){
  if(jump>0||returning>0)return
@@ -344,6 +369,9 @@ function handle(k,down){
  if(k==='enter')jumpTo(pad.x,pad.y)
  if(k==='space'&&defend<=0){
   if(inside()&&shot<=.54){strike(true);return}
+  if(echo&&inside()){
+   echo=false;spentGuard=.55;message('Shield spent. Counter again on green.');return
+  }
   defend=.9;message(inside()?'Too soon · recharging':'Get inside the striped pad first.')
  }
  const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k]
@@ -359,11 +387,11 @@ function touch(x,y,phase){
  jumpTo(bx,by)
 }
 function step(dt){
- jump-=dt;defend-=dt;dash-=dt
+ jump-=dt;defend-=dt;dash-=dt;spentGuard-=dt
  if(returning>0){
   returning-=dt
   if(returning<=0){
-   if(round===limit){end((total>=5?'Trial passed! ':'Trial complete. ')+total+' / 8 returns · '+score+' points.',score);return}
+   if(round===limit){end((total>=5?'Trial passed! ':'Trial complete. ')+total+' / 8 returns · '+perfectCount+' perfect · '+score+' points.',score);return}
    round++;next();message(tip())
   }
   return
@@ -372,7 +400,7 @@ function step(dt){
  const x=Number(held.has('right'))-Number(held.has('left')),y=Number(held.has('down'))-Number(held.has('up'))
  pos.x=clamp(pos.x+dt*215*x,23,617);pos.y=clamp(pos.y+dt*215*y,112,417)
  if(shot<=0)strike(false)
- else if(defend<=0)message(!inside()?'Move to the striped pad.':shot<=.54?'Counter now!':'On the pad · wait for green.')
+ else if(defend<=0&&spentGuard<=0)message(!inside()?(Math.hypot(pad.x-pos.x,pad.y-pos.y)>301?'Long crossing · dash twice.':'Dash to the striped pad.'):shot<=.54?'Counter now!':echo?'Shield ready · one early counter forgiven.':'Wait for green. Last 0.2s earns a shield.')
 }
 function cube(x,y,size,col,top){
  const h=size/2,offset=choice?17:6
@@ -460,10 +488,19 @@ function draw(){
  c.save();project()
  c.save();c.setLineDash([8,9]);line([[launcher.x,launcher.y],[pad.x,pad.y]],'#ffd8bb',3);c.restore()
  const a=pad.x,b=pad.y
+ if(!inside()&&returning<=0&&state!=='done'){
+  const dx=a-pos.x,dy=b-pos.y,d=Math.hypot(dx,dy)
+  const fraction=min(238/d,1),px=pos.x+fraction*dx,py=pos.y+fraction*dy
+  c.save();c.setLineDash([7,8]);line([[pos.x,pos.y],[px,py]],hot,4);c.restore()
+  if(d>301){
+   circ(px,py,24,'#0b253e');circ(px,py,24,hot,3);text('1',px,py,27,hot)
+  }
+ }
  aura(a,b,103,col+'b0');circ(a,b,68,'#12253c');circ(a,b,63,'#142137cc');circ(a,b,63,col,5)
  c.save();c.beginPath();c.arc(a,b,58,0,tau);c.clip()
  for(let i=-112;i<110;i+=15)line([[a+i-37,b+65],[a+i+37,b-65]],col+'66',6)
  c.restore()
+ if(Math.hypot(a-pos.x,b-pos.y)>301&&returning<=0)text('2',a,b,34,ink)
  for(let j=0;j<4;j++)local(a,b,1,j*pi/2,()=>poly([[-8,-79],[8,-79],[0,-66]],col))
  if(!calm&&!returning&&state!=='done')circ(a,b,63+max(0,shot)/speed*35,'#ffe4c456',2)
  cube(launcher.x,launcher.y,58,'#a63444','#ff7659')
@@ -478,17 +515,42 @@ function draw(){
   }
   circ(x,y,19,(hit?hot:coral)+'5e');circ(x,y,14,hit?hot:coral);circ(x,y,8,ink)
  }
- if(dash>0&&!calm)line([[from.x,from.y],[pos.x,pos.y]],'#7cf8de99',21)
+ if(dash>0&&!calm){
+  const u=1-dash/.2
+  line([[from.x,from.y],[pos.x,pos.y]],'#7cf8de99',15*(1-u))
+  for(let i=1;i<5;i++){
+   const f=clamp(u+1-i*.23,0,1)
+   if(f<1)circ(from.x+(pos.x-from.x)*f,from.y+(pos.y-from.y)*f,15-i*2,'#bbffe4a8')
+  }
+ }
+ if(echo){
+  const shield=[]
+  for(let i=0;i<7;i++)shield.push([pos.x+41*sin(i*tau/6),pos.y+41*cos(i*tau/6)])
+  line(shield,'#ebd087',4)
+ }
+ if(returning>0&&hit&&!calm){
+  const spread=clamp((1.12-returning)*2.6,0,1)
+  if(spread<1)for(let j=0;j<12;j++)local(a,b,1,j*tau/12,()=>rect(24+spread*65,0,19*(1-spread),4,hot))
+ }
  cube(pos.x,pos.y,37,'#267e8c',hot)
  rect(pos.x-11,pos.y-(choice?17:9),22,7,bg,3)
- if(inside())circ(pos.x,pos.y-(choice?6:2),33,ready?hot:ink,3)
+ if(inside()){
+  circ(pos.x,pos.y-(choice?6:2),33,ready?hot:ink,3)
+  if(returning<=0){
+   const ty=pos.y-76
+   rect(pos.x-47,ty,94,13,'#020f1e',6)
+   rect(pos.x-44,ty+3,88*clamp(shot/speed,0,1),7,ready?hot:'#ffe0bb',4)
+   rect(pos.x-44,ty+3,88*.54/speed,7,hot,3)
+   if(ready)poly([[pos.x-9,ty+17],[pos.x+9,ty+17],[pos.x,ty+25]],hot)
+  }
+ }
  c.restore()
  const status=returning>0||state==='done'?verdict:ready?'COUNTER NOW':defend>0?'RECHARGING':inside()?'HOLD POSITION':'DASH TO PAD'
  for(let q of [1,-1])line([[393+q*139,32],[393+q*310,32],[393+q*326,16]],ready?hot:'#5e8b9a',3);text(status,393,33,24,ready?hot:ink,850)
  const ratio=clamp(shot/speed,0,1)
  rect(70,545,646,15,'#3d5366',7)
  rect(70,545,646*ratio,15,ink,6)
- rect(70,545,646*.54/speed,15,hot,6)
+ rect(70,545,646*.54/speed,15,hot,6);rect(70,545,646*.2/speed,15,'#fff7b0',6)
  rect(70+646*ratio-3,538,6,29,coral,2)
  text(defend>0?'WAIT '+defend.toFixed(1)+'s':'READY',73,585,17,defend>0?coral:hot,730,'left')
  for(let i=0;i<limit;i++)circ(273+i*34,585,9,i<path.length?(path[i]?hot:coral):'#425677',i<path.length?0:3)
@@ -539,7 +601,7 @@ function mobileFrame(){
  if(state!=='play')return
 
  const open=!returning&&inside()&&shot<=.54&&defend<=0
- statusBar(returning>0?(hit?'Returned':'Missed'):inside()?'On the pad':'Find the pad',returning>0?'Next shot':open?'Counter now':max(0,shot).toFixed(1)+'s',shot/speed,open?'ready':'')
+ statusBar(returning>0?(hit?'Returned':'Missed'):inside()?'On the pad':'Find the pad',returning>0?(echo?'Shield ready':'Next shot'):open?'Counter now':max(0,shot).toFixed(1)+'s',shot/speed,open?'ready':'')
  actionStatus('enter',jump>0?jump.toFixed(1)+'s':'To pad',jump<=0&&!inside()&&returning<=0)
  actionStatus('space',returning>0?'Wait':open?'Now!':defend>0?defend.toFixed(1)+'s':'Wait',open)
 

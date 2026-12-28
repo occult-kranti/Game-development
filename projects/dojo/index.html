@@ -101,19 +101,20 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #hint{width:100%;font-size:14px}
 .hand #hint:disabled{opacity:.55}
 /* /hand-style */
+#swap{font-size:13px;color:var(--mut);background:transparent}.hand #studyRow b[data-state=correct]{border-color:#a4f3be}
 </style></head>
 <body><main>
 <header><div><div class=kicker>Practice court  /  Memory</div><h1>Earth Forge · The Four Schools</h1></div><div id=hud><strong id=progress></strong><span id=lives></span></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
 <p id=handMission>Learn three moves. Earn all four seals.</p>
-<p id=goal>Remember three moves at each school. Earn all four seals before your third mistake.</p>
-<div class=bar id=choose><label>Student <select id=student aria-label="Student"><option>Reed · 2 hints</option><option>Flint · 1 extra life</option></select></label><strong id=school></strong></div>
+<p id=goal>Remember three moves at each school. Earn all four seals before your lives run out.</p>
+<div class=bar id=choose><button id=swap aria-controls=identity>Change student</button><label id=identity hidden>Student <select id=student aria-label="Student"><option>Reed · 2 hints</option><option>Flint · 1 extra life</option></select></label><strong id=school></strong></div>
 <div id=studyRow class=handOnly aria-label="Move sequence"></div>
 <div class=board><canvas width=1440 height=642 tabindex="0" role="img" aria-label="Two fighters face each other on a practice floor. Three cards above them display the sequence during study."></canvas>
 <div id=veil role=dialog aria-labelledby=result aria-describedby=summary hidden><div><h2 id=result></h2><p id=summary></p><button class=hot id=again>Play again</button><button id=alt hidden></button></div></div>
 </div>
 <p id=tell role=status aria-live=polite></p>
 <section id=actions class=row></section><div class=bar id=bottom><small>Tap a move or use 1–4 · Enter to begin · H for a hint</small><button id=hint></button></div>
-<details><summary>How to play &amp; controls</summary><p>Pick Reed for two hints or Flint for an extra life. Study the three moves above the practice floor. Tap Begin lesson or press Enter to hide them, then repeat the sequence from left to right.</p><p>Tap a move or press 1–4. A mistake costs one life and you retry the same step. Hints reveal the current move. The third correct move awards one seal. Choose your next lesson when ready.</p><p>Try again with the same forms or deal new sequences. There is no timer.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Pick Reed for two hints or Flint for an extra life. Study the three moves above the practice floor. Complete a school with no hints or misses to restore a lost life. Tap Hide moves or press Enter to hide them, then repeat the sequence from left to right.</p><p>Tap a move or press 1–4. A mistake costs one life and you retry the same step. Hints reveal the current move. The third correct move awards one seal. Choose your next lesson when ready.</p><p>Try again with the same forms or deal new sequences. There is no timer.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Memorise the three cards. Hide them, then tap the moves in order. A wrong move costs one life and leaves you on the same card.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -203,13 +204,15 @@ function deal(){
   return [j,(j+1+Math.floor(Math.random()*3))%4,Math.floor(Math.random()*4)]
  });return t
 }
+let perfect=0,schoolClean=true,formBest=0,feedback=0,pulseAge=1,pulseId=0
 function init(retry=false){
+ perfect=0;$('identity').hidden=true;$('swap').hidden=false
  if(!retry)deck=deal()
  clearVeil();level=0;started=false;$('student').disabled=false;student();study()
 }
 function student(){hero=$('student').selectedIndex;lives=hero?4:3;hints=hero?0:2}
 function study(){
- phase='study';step=0;pose=-1;showHint=false
+ schoolClean=true;feedback=0;pulseId++;pulseAge=1;phase='study';step=0;pose=-1;showHint=false
  say('Study · '+deck[level].map(i=>moves[i]).join('   →   '));render()
 }
 function fighter(x,side,p=-1){
@@ -327,6 +330,15 @@ function draw(){
   }
   vignette('#140c1fa3')
  })
+ if(feedback){
+   const halo=feedback>0?'#baffbd':'#ff8d70'
+   const grow=low?1:pulseAge
+   glow(480,229,98,halo+'65')
+   ring(halo,480,229,38+grow*15,4)
+   if(feedback>0)stroke(halo,9,455,229,474,248,507,209)
+   else{stroke(halo,8,460,209,500,249);stroke(halo,8,500,209,460,249)}
+   for(let i=0;i<8;i++){let a=i*TAU/8;diamond(480+Math.cos(a)*(56+grow*18),229+Math.sin(a)*(56+grow*18),4,7,halo)}
+ }
  fighter(250,false,pose);fighter(710,true,phase==='study'?deck[level][0]:pose)
  for(let j=0;j<3;j++){
   let x=148+225*j,show=phase==='study'||step>j||step===j&&showHint
@@ -338,6 +350,8 @@ function draw(){
  }
 }
 function render(){
+ $('swap').textContent=(hero?'Flint':'Reed')+' · Change'
+ $('hint').hidden=phase!=='perform'
  $('progress').textContent=level+' / 4 seals';$('lives').textContent=lives+' lives'
  $('school').textContent=schools[Math.min(3,level)]+' school'
  $('hint').textContent='Hint · '+hints;$('hint').disabled=phase!=='perform'||!hints||showHint
@@ -353,29 +367,44 @@ function render(){
  if(phase==='done')return
  draw()
  if(phase==='study'){
-  let b=document.createElement('button');b.className='hot';b.id='lesson';b.textContent='Begin lesson · Hide moves';b.onclick=begin;$('actions').append(b)
+  let b=document.createElement('button');b.className='hot';b.id='lesson';b.textContent='Hide moves & repeat';b.onclick=begin;$('actions').append(b)
  }else moves.forEach((n,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+(i+1)+'</b>'+n;b.onclick=()=>act(i);$('actions').append(b)})
  reFocus($('actions'),active)
 }
-function begin(){if(phase!=='study')return;$('student').disabled=true;phase='perform';say('Move 1 of 3. Repeat the sequence from memory.');render();canvas.focus({preventScroll:true})}
-function end(won){phase='done';render();veil(won?'Four schools mastered':'Practice ends',won?'Four seals earned with '+lives+' lives left.':level+' of 4 seals earned.','Retry forms',()=>init(true),'New forms',()=>init())}
+function begin(){if(phase!=='study')return;$('swap').hidden=true;$('identity').hidden=true;$('student').disabled=true;phase='perform';say('Move 1 of 3. Repeat the sequence from memory.');render();canvas.focus({preventScroll:true})}
+function end(won){formBest=Math.max(formBest,perfect);document.dispatchEvent(new Event('gameslop:finish'));phase='done';render();veil(won?'Four schools mastered':'Practice ends',level+' of 4 seals · '+perfect+' flawless · Best '+formBest,'Retry forms',()=>init(true),'New forms',()=>init())}
 function act(i){
  if(phase!=='perform')return
- pose=i
+ pose=i;feedback=i===deck[level][step]?1:-1
+ let id=++pulseId
+ if(!low){
+   pulseAge=0;let first
+   function pulse(t){if(id!==pulseId||phase!=='perform')return
+    if(first===undefined)first=t
+    pulseAge=Math.min((t-first)/200,1);draw()
+    if(pulseAge<1)requestAnimationFrame(pulse)
+   }
+   requestAnimationFrame(pulse)
+ }
  if(i!==deck[level][step]){
+  schoolClean=false
   lives--;say('Miss. Try move '+(step+1)+' again.');if(!lives){end(false);return}
  }else{
   step++;showHint=false;say('Correct. Move '+(step+1)+' of 3.')
   if(step===3){
+   const recovered=schoolClean&&lives<(hero?4:3)
+   if(schoolClean)perfect++
+   if(recovered)lives++
    render();level++;if(level===4){end(true);return}
    phase='between';say('Seal earned.');$('progress').textContent=level+' / 4 seals'
-   veil(schools[level-1]+' seal earned',level+' of 4 complete.','Study '+schools[level],()=>{clearVeil();study()});return
+   veil(schools[level-1]+' seal earned',schoolClean?(recovered?'Flawless! One life restored.':'Flawless · '+perfect+' clean seals.'):'No hints or misses next school earns back one lost life.','Study '+schools[level],()=>{clearVeil();study()});return
   }
  }
  render()
 }
-$('hint').onclick=()=>{if(hints>0&&!showHint&&phase==='perform'){hints--;showHint=true;say('Move '+(step+1)+' · '+moves[deck[level][step]]);render()}}
-$('student').onchange=()=>{student();render();canvas.focus({preventScroll:true})}
+$('hint').onclick=()=>{if(hints>0&&!showHint&&phase==='perform'){schoolClean=false;hints--;showHint=true;say('Move '+(step+1)+' · '+moves[deck[level][step]]);render()}}
+$('swap').onclick=()=>{$('swap').hidden=true;$('identity').hidden=false;$('student').focus()}
+$('student').onchange=()=>{$('swap').hidden=false;$('identity').hidden=true;student();render();canvas.focus({preventScroll:true})}
 keys((k,e)=>{if(e.repeat)return false;if(k==='enter'&&phase==='study')begin();else if(k==='h')$('hint').click();else if(/^[1-4]$/.test(k))act(+k-1);else return false;return true})
 init()
 

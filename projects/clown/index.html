@@ -146,6 +146,14 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 }
 @media(prefers-reduced-motion:reduce){button,#stage,#game{animation:none!important;transition:none!important}}
 /* End phone layout */
+#variants{font-size:14px;min-height:44px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#variants::after{content:" ▾";color:var(--hot)}
+#variants[aria-expanded=true]::after{content:" ▴"}
+#variants[aria-expanded=true]{border-color:var(--hot)}
+body.finished #best{font-variant-numeric:tabular-nums}
+#choices button{min-height:44px}
+#start:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){#start:after{transition:transform .15s}#start:hover:after{transform:translateX(4px)}}
 </style></head>
 <body>
 <main>
@@ -164,7 +172,7 @@ button:focus-visible,#motion:focus-within,#thumbPad:focus-visible{outline:3px so
 <div id="choices"></div>
 <button id="start">Take your seat</button>
 <button id="more" hidden>Restart round</button>
-<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><span id="best"></span></div>
+<div id="foot"><label id="motion"><input id="calm" type="checkbox"> Less motion</label><button id="variants" aria-controls="choices" aria-expanded="false" hidden></button><span id="best"></span></div>
 </aside>
 </main>
 <script>
@@ -184,17 +192,27 @@ function pill(str,x,y,w,h,fill=bg,col=ink,size=17){rect(x-w/2,y-h/2,w,h,fill,h*.
 let state='intro',choice=0,best=-1,clock=0,calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,last=0,held=new Set(),finger=null
 $('calm').checked=calm
 $('calm').onchange=()=>{calm=$('calm').checked;paint()}
-function message(s){if($('message').textContent!==s)$('message').textContent=s}
+function message(s){if(state==='intro'&&!choice)s=firstGuide.stake;if($('message').textContent!==s)$('message').textContent=s}
 function hud(...values){values.forEach((s,i)=>{const n=$('v'+i);if(n.textContent!==String(s))n.textContent=s})}
 $('hud').innerHTML=labels.map((n,i)=>'<div class="stat"><span>'+n+'</span><b id="v'+i+'"></b></div>').join('')
 function clearInput(){held.clear();finger=null;activeButtons.clear();for(const b of $('actions').children)b.classList.remove('on')}
 const activeButtons=new Map()
+const firstGuide={"stake": "Pull three pranks and slip out before the bell.", "action": "Move to a desk beside you. Avoid stripes.", "mastery": "Get back to the green exit without a strike."}
+$('variants').onclick=()=>{
+ const open=$('choices').hidden
+ $('choices').hidden=!open
+ $('variants').setAttribute('aria-expanded',String(open))
+ if(open)$('choices').children[choice]?.focus({preventScroll:true})
+}
 function mode(next){
  state=next;clearInput();document.body.classList.toggle('finished',state==='done')
  const play=state==='play',pause=state==='paused'
  document.body.classList.toggle('play',play);document.body.classList.toggle('paused',pause)
- $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=play||pause||!opts.length
- $('start').textContent=pause?'Resume':state==='done'?'Play again':startLabel
+ $('pause').hidden=!play;$('start').hidden=play;$('actions').hidden=!play||!actions.length;$('more').hidden=!pause;$('choices').hidden=state!=='done'||!opts.length
+ $('variants').hidden=state!=='intro'||!opts.length
+ $('variants').textContent=(opts[choice]||'')+''
+ $('variants').setAttribute('aria-expanded','false')
+ $('start').textContent=pause?'Resume':state==='done'?'Play again':"Take your seat"
  $('caption').textContent=pause?'Paused':state==='done'?'Round result':play?'In play':'How to play'
 }
 function start(){
@@ -207,8 +225,9 @@ function start(){
 function pause(){if(state==='play'){mode('paused');message('Paused · '+tip());paint();$('start').focus({preventScroll:true})}else if(state==='paused')start()}
 function end(s,points){
  if(state!=='play')return
- mode('done');message(s)
- best=max(best,points);$('best').textContent='Session best · '+best
+ document.dispatchEvent(new Event('gameslop:finish'));mode('done');message(s)
+ const previous=best
+ best=max(best,points);$('best').textContent=(previous>=0&&points>previous?'New best · ':'Best · ')+best
  paint();$('start').focus({preventScroll:true})
 }
 $('start').onclick=start;$('pause').onclick=pause;$('more').onclick=()=>{mode('done');start()}
@@ -233,7 +252,7 @@ window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
 for(const [i,label] of opts.entries()){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',i===choice)
- b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint()}
+ b.onclick=()=>{choice=i;for(const btn of $('choices').children)btn.setAttribute('aria-pressed',btn===b);mode('intro');clock=0;init();message(typeof info==='function'?info():intro);paint();$('start').focus({preventScroll:true})}
  $('choices').append(b)
 }
 function capture(el,e){try{el.setPointerCapture?.(e.pointerId)}catch{}}
@@ -260,7 +279,10 @@ cv.onpointermove=e=>{if(state==='play'&&e.pointerId===finger)point(e,'move')}
 cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
 cv.onpointerup=e=>{if(e.pointerId===finger){finger=null;if(state==='play')point(e,'end')}}
 cv.oncontextmenu=e=>e.preventDefault()
-function paint(){c.save();draw();c.restore();mobileFrame()}
+function paint(){
+ c.save();draw();c.restore();mobileFrame()
+ if(state==='intro'&&!choice&&$('brief').textContent!==firstGuide.action)$('brief').textContent=firstGuide.action
+}
 function frame(now){
  const dt=clamp((now-last)/1000,0,.15);last=now
  if(state==='play'){
@@ -304,10 +326,11 @@ function plate(name,key,fn){c.drawImage(bake(name,key,fn),0,0)}
 
 
 const cx=i=>81+i%5*122,cy=i=>171+floor(i/5)*118
+let sneaks,stepsClean,lastDesk,hop,fest,prankAt
 let pos,dares,turns,strikes,watchLine,nextLine,done,lastPrank,blocked,plan
 const exit=17
 function init(){
- pos=exit;turns=20;strikes=0;done=0
+ sneaks=stepsClean=hop=fest=0;lastDesk=exit;pos=exit;turns=20;strikes=0;done=0
  const mirror=Math.random()<.5
  blocked=mirror?[8,11]:[6,13]
  dares=[{id:0,name:'Pop',at:mirror?4:0,col:'#f493ac'},{id:1,name:'Squawk',at:mirror?0:4,col:'#ffe185'},{id:2,name:'Boing',at:mirror?14:10,col:'#9cdcfb'}]
@@ -316,24 +339,27 @@ function init(){
 }
 const seen=(i,n=watchLine)=>n<5?i%5===n:floor(i/5)===n-5
 const describe=n=>n<5?'column '+(n+1):'row '+(n-4)
-function tip(){return done===3?'Back to the green exit! Hide to wait safely for one turn.':'Collect all three dares. Stripes mark danger. Hide to wait.'}
+function tip(){return done===3?'Back to the green exit! Hide to wait safely for one turn.':'Green corners mark a dare. Avoid stripes or Hide.'}
 function move(index,hide=false){
  if(state!=='play')return
  if(!hide&&(index<0||index>19||blocked.includes(index)||abs(floor(index/5)-floor(pos/5))+abs(index%5-pos%5)!==1)){
   message('Choose a neighbouring desk or hide for a turn.');return
  }
- turns--;pos=index
+ lastDesk=pos;hop=hide?0:.18;turns--;pos=index
  const hit=!hide&&seen(pos)
  if(hit)strikes++
+ stepsClean=hide||hit?0:stepsClean+1
+ const sneaked=stepsClean===4
+ if(sneaked){stepsClean=0;sneaks++}
  const prank=dares.find(d=>d.at===pos&&!d.hit)
- if(prank){prank.hit=true;done++}
- lastPrank=hide?'Hid safely':hit?'Caught!':prank?prank.name+'!':''
+ if(prank){prank.hit=true;done++;prankAt=pos;fest=.55}
+ lastPrank=sneaked?'Sneak +50':hide?'Hid safely':hit?'Caught!':prank?prank.name+'!':''
  watchLine=nextLine;nextLine=plan[21-turns]
  message((lastPrank?lastPrank+' · ':'')+tip())
  const won=done===3&&pos===exit&&strikes<3
  if(won||turns===0||strikes===3){
-  const score=max(0,done*100+(won?100+turns*20:0)-strikes*25)
-  end((won?'Clean getaway! '+turns+' turns spare. ':strikes===3?'Detention! Three strikes. ':'The bell rang before you escaped. ')+score+' points.',score)
+  const score=max(0,done*100+sneaks*50+(won?100+turns*20:0)-strikes*25)
+  end((won?'Escaped! '+turns+' turns left · '+sneaks+' sneaks. ':strikes===3?'Detention! Three strikes. ':'The bell rang before you escaped. ')+score+' points.',score)
  }
 }
 function handle(k,down){
@@ -345,7 +371,18 @@ function touch(x,y,phase){
  if(phase!=='start')return
  for(let i=0;i<20;i++)if(abs(x-cx(i))<60&&abs(y-cy(i))<57){move(i);break}
 }
-function step(){}
+function step(dt){hop=max(0,hop-dt);fest=max(0,fest-dt)}
+function shortestDare(){
+ // A breadth-first walk chooses the closest remaining goal. Danger is checked separately.
+ const open=[pos],visited=new Set(open)
+ for(const p of open){
+  if(done===3?p===exit:dares.some(d=>d.at===p&&!d.hit))return p
+  for(const q of [p-5,p+5,p-1,p+1]){
+   if(q<0||q>19||abs(q%5-p%5)>1||visited.has(q)||blocked.includes(q))continue
+   open.push(q);visited.add(q)
+  }
+ }
+}
 function iconPrank(id){
  const dark='#2c2845'
  if(id===0){
@@ -431,6 +468,7 @@ function draw(){
  })
  text('WATCH  ·  '+describe(watchLine).toUpperCase(),183,50,22,'#ffdcb3',850)
  text('NEXT  ·  '+describe(nextLine).toUpperCase(),474,50,19,'#e3f8df',670)
+ const tracked=shortestDare()
  for(let i=0;i<20;i++)local(cx(i),cy(i),1,0,()=>{
   const danger=seen(i),wall=blocked.includes(i),goal=i===exit,dare=dares.find(d=>d.at===i&&!d.hit)
   const near=abs(floor(i/5)-floor(pos/5))+abs(i%5-pos%5)===1
@@ -443,7 +481,8 @@ function draw(){
   }
   deskTop(i,danger,goal,near,dare)
   if(danger)for(let j=0;j<5;j++)line([[-43+j*18,46],[-36+j*18,36]],'#b32245',5)
-  if(i===pos)player()
+  if(i===tracked)for(const j of [0,1,2,3])local(0,0,1,j*pi/2,()=>line([[-57,-33],[-57,-51],[-37,-51]],'#a6ffbf',5))
+  if(i===pos)oval(0,28,34,11,'#26162f53')
   else if(dare){
    circ(0,-10,30,ink);local(0,-10,1,0,()=>iconPrank(dare.id))
    text(dare.name,0,30,16,bg,870)
@@ -453,7 +492,15 @@ function draw(){
   if(goal)rect(-22,30,44,7,'#18855d',4)
   if(danger) {rect(25,-44,21,22,'#b32245',5);text('!',35,-33,18,ink,900)}
  })
- pill('',325,605,344,43,ink,bg);text(pos===exit?'YOU  ·  EXIT':done===3?'RETURN TO EXIT':'STEP ON EACH DARE',325,604,21,bg,880)
+ const t=calm?0:max(0,hop/.18)
+ local(cx(pos)+(cx(lastDesk)-cx(pos))*t,cy(pos)+(cy(lastDesk)-cy(pos))*t-24*sin(pi*t),1+.1*sin(pi*t),0,player)
+ if(fest>0&&!calm)for(let k=0;k<14;k++){
+  const u=1-fest/.55,a=k*tau/14
+  local(cx(prankAt)+cos(a)*(38+u*39),cy(prankAt)+sin(a)*(38+u*39)-32*u,1-u,a+u,()=>rect(-5,-9,10,18,dares[k%3].col))
+ }
+ for(let j=0;j<4;j++)circ(31+29*j,604,10,j<stepsClean?hot:'#82546b')
+ text('+'+(sneaks*50),568,604,23,hot)
+ pill('',325,605,344,43,ink,bg);text(done===3?'RETURN TO EXIT':'4 SAFE STEPS  +50',325,604,21,bg,880)
  hud(done+' / 3',turns,strikes+' / 3')
 }
 // Phone instruments

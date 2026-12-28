@@ -1,5 +1,7 @@
 # Ten reporting and documentation rounds
 
+[Release 13 review](iteration-13/) covers all 35 editions, five timed work logs, the latest source changes and verification. The import below is retained for comparison.
+
 Use one [release record](templates/release.md) per version. A round addresses one decision and can require multiple runs. The ten documentation rounds below are separate from the ten simulated gameplay rounds per published title. [Baseline findings](review.md) record the results for this import.
 
 | Round | Decision and evidence to gather | How to check the record | Repeat when |

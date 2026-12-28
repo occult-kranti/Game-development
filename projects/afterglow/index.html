@@ -104,7 +104,7 @@ canvas:focus-visible{outline-offset:-4px}
 </div>
 <p id=tell role=status aria-live=polite></p>
 <div class=row id=tools><button id=undo>Undo</button><div class=compass><button id=up aria-label="Step up">↑</button><button id=left aria-label="Step left">←</button><button id=down aria-label="Step down">↓</button><button id=right aria-label="Step right">→</button></div><button id=retry>Retry field</button></div><small>Tap adjacent stones or use WASD and arrows · Z to undo · R to retry</small>
-<details><summary>How to play &amp; controls</summary><p>Start on the flame and finish on the mint diamond. A step must go one tile up, down, left or right. Stone islands with no tile are gaps. Small bright dots show the next valid steps.</p><p>Make two undos per field. You can retry a field at any time. Reaching the beacon too early or trapping yourself ends the attempt. A clean crossing uses no undos or retries on any field.</p><p>On a phone, tap a neighboring tile or use the direction pad. On a keyboard use the arrows or WASD, Z and R.</p></details>
+<details><summary>How to play &amp; controls</summary><p>Start on the flame and finish on the mint diamond. A step must go one tile up, down, left or right. Stone islands with no tile are gaps. Small bright dots show the next valid steps.</p><p>Reach the star within the opening step limit for a bonus. You can cross the trail in reverse after finishing. Make two undos per field. You can retry a field at any time. Reaching the beacon too early or trapping yourself ends the attempt. A clean crossing uses no undos or retries on any field.</p><p>On a phone, tap a neighboring tile or use the direction pad. On a keyboard use the arrows or WASD, Z and R.</p></details>
 </main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Start at the flame. Finish all three trails, saving the mint diamond for the final step of each field. Each field gives you two undos.</p></dialog><script>
 'use strict';
 /* hand-start */
@@ -192,12 +192,28 @@ const maps=[
  [5,5,[20,15,10,5,0,1,2,7,6,11,16,21,22,23,24,19,14,9,4,3,8,13,12]]
 ]
 let board,cells,path,n,m,exit,stage,s,x0,y0,undos,spent,attempts,closed
-function start(){spent=attempts=0;load(0)}
+let reverseRun=false,prizes=0,markStone,limitStep,glowAge=1,flareSerial=0
+function start(reverse=false){reverseRun=reverse===true;prizes=0;spent=attempts=0;load(0)}
+function prized(){const index=path.indexOf(markStone);return index>=0&&index<=limitStep}
+function spark(){
+ let id=++flareSerial
+ if(low)return
+ let first
+ function tick(t){
+   if(id!==flareSerial)return
+   if(first===undefined)first=t
+   glowAge=Math.min(1,(t-first)/260);paint()
+   if(glowAge<1)requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
 function load(i){
- clearVeil();stage=i;[n,m,cells]=maps[i];exit=cells.at(-1);path=[cells[0]];closed=false;undos=2
+ clearVeil();stage=i;[n,m,cells]=maps[i];if(reverseRun)cells=cells.slice().reverse()
+ flareSerial++;glowAge=1
+ limitStep=Math.ceil(cells.length*.42);markStone=cells[limitStep-1];exit=cells.at(-1);path=[cells[0]];closed=false;undos=2
  s=Math.min(137,527/m);x0=W/2-s*(n-1)/2;y0=H/2-s*(m-1)/2-6
  $('level').textContent=['Caldera','Fissure','Last light'][stage]+' · '+(stage+1)+'/3'
- say('Follow the glowing dots. Save the diamond until every other stone is lit.');paint()
+ say((reverseRun?'Return · ':'')+'Step once per stone. Reach the star in '+limitStep+' steps for a bonus.');paint()
 }
 function at(k){return [x0+(k%n)*s,y0+Math.floor(k/n)*s]}
 function valid(k){
@@ -292,6 +308,17 @@ function paint(){
    glow(x,y,s*.62,edge+'75')
   }
 
+  if(v&&k!==path.at(-1)){
+   rect('#26152bc2',x-s*.39,y-s*.39,s*.78,s*.78,9)
+   stroke('#130e1f',6,x-15,y-31,x-5,y-19,x+19,y-32)
+  }
+  if(k===markStone&&!v&&path.length<=limitStep){
+   glow(x,y,45,'#ffc94fcb')
+   diamond(x,y,12,32,'#ffe490');diamond(x,y,31,11,'#ffdc72');circle('#fffce1',x,y,8)
+  }
+  if(path.length===1&&k===cells[1]){
+   ring('#fff8a2',x,y,34,5);glow(x,y,36,'#ffb03078')
+  }
   if(k===exit){glow(x,y,55,'#65ffd86b');stroke(edge,7,x,y-31,x+25,y,x,y+31,x-25,y,x,y-31);diamond(x,y,15,21,'#4bdfb9');diamond(x,y,7,15,'#edfff3')}
   else if(valid(k)){ring('#ffd693',x,y,14,2);circle('#ffdc99',x,y,7)}
   else if(!v)circle('#b58791',x,y,4)
@@ -300,31 +327,37 @@ function paint(){
   let a=at(path[i-1]),b=at(path[i]);stroke('#eb451984',26,...a,...b);stroke('#ff8320',15,...a,...b);stroke('#ffde80',6,...a,...b)
  }
  let [x,y]=at(path.at(-1))
+ if(!low&&glowAge<1){
+   c.save();c.globalAlpha=1-glowAge
+   for(let j=0;j<7;j++){let a=j*TAU/7;diamond(x+(22+25*glowAge)*Math.cos(a),y+(24+29*glowAge)*Math.sin(a)-glowAge*15,3,8,'#fff39b')}
+   c.restore()
+ }
  glow(x,y,66,'#ffa327b0');circle('#ff813a',x,y+5,21);poly('#ff813a',x-20,y,x+8,y-36,x+6,y-16,x+20,y-24,x+20,y+4)
  glow(x,y-6,64,'#ffca5690');circle('#ffe783',x,y+8,13);poly('#ffe783',x-12,y+8,x+3,y-20,x+12,y+9)
  for(const [d,k] of Object.entries({up:-n,down:n,left:-1,right:1})){
   $(d).dataset.available=valid(path.at(-1)+k)?'yes':'no'
  }
- $('lit').textContent=path.length+' / '+cells.length+' lit'
+ $('lit').textContent=path.length+' / '+cells.length+' lit'+(prized()?' ★':'')
  $('undo').disabled=closed||!undos||path.length<=1;$('undo').textContent='Undo · '+undos
 }
 function retry(){attempts++;load(stage)}
 function back(){
- if(undos&&path.length>1){closed=false;clearVeil();undos--;spent++;path.pop();paint();say('One step back. Try a different branch.')}
+ if(undos&&path.length>1){closed=false;clearVeil();undos--;spent++;path.pop();flareSerial++;glowAge=1;paint();say('One step back. Try a different branch.')}
 }
 function move(k){
  if(closed)return
  if(!valid(k)){if(hand)say('Choose an adjacent glowing stone. Finish on the diamond.');return}
- path.push(k);paint()
+ path.push(k);spark();paint()
  if(k===exit&&path.length===cells.length){
   closed=true
-  if(stage<2)veil('Beacon lit',path.length+' stones connected.','Next field',()=>load(stage+1))
-  else veil('All three beacons lit',spent+attempts===0?'Clean crossing!':spent+' undos and '+attempts+' retries on the crossing.','Cross again',start)
+  if(prized())prizes++
+  if(stage===2)document.dispatchEvent(new Event('gameslop:finish'));if(stage<2)veil('Beacon lit',path.length+' stones connected · '+prizes+' stars.','Next field',()=>load(stage+1))
+  else veil('All three beacons lit',prizes+' / 3 stars · '+(spent+attempts===0?'Clean crossing!':spent+' undos and '+attempts+' retries.'),'Cross again',()=>start(reverseRun),reverseRun?'Outbound route':'Reverse route',()=>start(!reverseRun))
  }else if(k===exit||!cells.some(valid)){
   closed=true;let title=k===exit?'Too early':'No way out',msg=(cells.length-path.length)+' stones still dark.'
   if(undos)veil(title,msg,'Undo a step',back,'Retry field',retry)
   else veil(title,msg,'Retry field',retry)
- }else say(cells.length-path.length===1?'One step left. Reach the diamond.':(cells.length-path.length)+' stones left. Look ahead for dead ends.')
+ }else say(cells.length-path.length===1?'One step left. Reach the diamond.':(cells.length-path.length)+' stones left. '+(k===markStone&&prized()?'Star earned!':!path.includes(markStone)&&path.length<=limitStep?'Star in '+(limitStep-path.length+1)+' steps.':'Save the diamond for last.'))
 }
 function step(key){move(path.at(-1)+({up:-n,down:n,left:-1,right:1})[key])}
 for(let k of ['up','down','left','right'])$(k).onclick=()=>step(k)

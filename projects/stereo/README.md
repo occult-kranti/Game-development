@@ -1,6 +1,6 @@
 # Neon Invaders
 
-**Neon Invaders** · Arcade · Canvas / DOM · Gameslop 12
+**Neon Invaders** · Arcade · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/stereo) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Arcade shooter fans who enjoy dodging patterns and timing a special attack. Cut through three shifting waves of neon drones with a fighter whose fifth hit charges a piercing missile.
 
+## Release 13
+
+A gold countdown marks the next shooter. Destroy it to cancel the volley and earn 80, or line up a three-drone missile for 150 extra. Straight shots gain arrowheads and trails.
+
+**First move**
+
+Clear three drone waves in 75 seconds. Drag under a drone. Your guns fire on their own.
+
+**Try on a second run**
+
+Stop the marked shooter before it fires.
+
+## Design study
+
+[Deep Rock Galactic: Survivor](https://store.steampowered.com/app/2321470/) by Funday Games. Automatic shooting frees attention for swarm movement.
+
+**Art experiment**
+
+Use dark negative space between formations. Draw incoming projectiles above fading trails with different tip shapes.
+
+**Engineering experiment**
+
+Use formation as the source of encounter positions. Pool burst particles independently of the hit counter. Compare with [Phaser bounded particle bursts](https://github.com/phaserjs/phaser/blob/master/src/gameobjects/particles/ParticleEmitter.js#L2287-L2377).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[formation L309](index.html#L309), [burst L327](index.html#L327), [step L331](index.html#L331)
+[formation L339](index.html#L339), [burst L366](index.html#L366), [step L370](index.html#L370)
 
 Build six columns of foes with armoured leaders in later waves. Animate formation offsets and charge a piercing missile after five hits.
 
@@ -70,6 +96,6 @@ Check — Compare indexed and direct scans on identical frames at current and te
 
 Generate waves one to three. Expect 18, 24 and 30 foes, with two hit leaders only after wave one. Compare scoring with and without bursts.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `stereo`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `stereo`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,681 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 34,846 bytes. The release checksum is in [the catalog](../catalog.csv).

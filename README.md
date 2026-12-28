@@ -1,10 +1,10 @@
 # Game-development
 
-**Gameslop studio headquarters** · [Play online](https://gameslop.occultkranti.com/play) · [Browse 35 projects](projects/) · [Reuse by mechanic](reuse/) · [Asset register](assets/registry.csv) · [Ten review rounds](reporting/) · [Downloads](releases/)
+**Gameslop studio headquarters** · [What changed in release 13](reporting/iteration-13/) · [Play online](https://gameslop.occultkranti.com/play) · [Browse 35 projects](projects/) · [Reuse by mechanic](reuse/) · [Asset register](assets/registry.csv) · [Ten review rounds](reporting/) · [Downloads](releases/)
 
 ![The procedural parlour scene](renders/parlour.png)
 
-This public repository brings the published Gameslop editions, shared game code, art sources, level data and release evidence together. The current baseline is Gameslop release 12, with 24 main games and 11 additional modes. Each project brief identifies its source, audience, reusable logic and a concrete regression check.
+This public repository brings the published Gameslop editions, shared game code, art sources, level data and release evidence together. The current baseline is Gameslop release 13, with 24 main games and 11 additional modes. Each project brief identifies its source, audience, reusable logic and a concrete regression check.
 
 ## Start a project
 

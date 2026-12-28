@@ -1,6 +1,6 @@
 # Second Source
 
-**Andhbhakt ya Deshbhakt** · Trivia · SVG / DOM · Gameslop 12
+**Andhbhakt ya Deshbhakt** · Trivia · SVG / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/ay) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Readers curious about political claims, budgets and responsible reporting. Decide what the morning paper can print by matching five bold headlines to the records that settle them.
 
+## Release 13
+
+Added four fictional desks and a fresh edition selector that excludes the last five topics. Printed verdict marks, a separate evidence and verdict breakdown, and response locking make partial credit visible without allowing duplicate submissions.
+
+**First move**
+
+Five headlines. Earn eight before press time. Choose the record that tests the headline.
+
+**Try on a second run**
+
+Get every source and verdict right for a perfect ten.
+
+## Design study
+
+[Papers, Please](https://store.steampowered.com/app/239030/) by Lucas Pope. Checking documents under pressure drives an inspection game.
+
+**Art experiment**
+
+Use a flat editorial desk, red proof marks and a single visual column on phones. Keep evidence in view during the verdict.
+
+**Engineering experiment**
+
+Use act to change only the selected evidence ID. Preserve focus across draw and link the final explanation by stable record ID. Compare with [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/b0b1161fb72cdc6d2e1bc23868ab9015dd9437c3/COPYING).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[init L112](index.html#L112), [draw L113](index.html#L113), [act L119](index.html#L119)
+[init L129](index.html#L129), [draw L130](index.html#L130), [act L136](index.html#L136)
 
 Randomise the decisive document and truth value independently. Award a point for the evidence choice and another for the verdict.
 
@@ -70,6 +96,6 @@ Check — Sample beneath each label at the lightest and darkest paper patches. A
 
 For one file exercise all four evidence and verdict combinations. Expect totals of zero, one, one and two with a single reveal.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `ay`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `ay`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 31,883 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 34,191 bytes. The release checksum is in [the catalog](../catalog.csv).

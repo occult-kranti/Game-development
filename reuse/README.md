@@ -1,5 +1,7 @@
 # Reusing the 35 public game editions
 
+[Release 13 guidance and reward mechanics](second-run.md) · [Replay checks](../tools/simulations/)
+
 Start with the [reuse matrix](reuse-matrix.csv) to filter by mechanic or search for a game. The guide links each proposal to a standalone project. The catalog title helps locate the listing. The edition title comes from the HTML document and can describe a different theme or a more specific ruleset.
 
 The 35 records describe source code inspected in the current standalone editions. Each reference gives a function name and its declaration line in that snapshot. Use the name if a project has been reformatted. The proposed checks and game concepts are design work for the next project. This review traced source and did not execute the proposed tests.
@@ -51,7 +53,7 @@ Each row is a single edition. Use **id** for joins and **project_path** relative
 
 ### [Yuga](../projects/yuga/index.html)
 
-Source locations include `give L349`, `bot L357`.
+Source locations include `give L353`, `bot L361`.
 
 Evaluate a draft by trying each unclaimed token pair on a copy of the player bag. Completed lamps score most, with partial credit for the next two recipes.
 
@@ -73,7 +75,7 @@ Draft parts for a greenhouse, rewarding finished irrigation lines and partial pr
 
 ### [Earth Forge](../projects/earth/index.html)
 
-Source locations include `hit L252`, `cast L258`, `action L272`.
+Source locations include `hit L255`, `cast L261`, `action L275`.
 
 Resolve opposing riders on a bridge with a shove, a shield that can revive a fallen rider or a gap closing rush.
 
@@ -95,7 +97,7 @@ Dispatch canal crews that push obstructions aside or restore a damaged boat on a
 
 ### [The Indigo Table](../projects/clay/index.html)
 
-Listed as **Paint a Patti · Full Deck**. Source locations include `score L124`, `swap L131`, `init L115`.
+Listed as **Paint a Patti · Full Deck**. Source locations include `score L148`, `swap L155`, `init L139`.
 
 Rank a hand of three tiles and preview a substitution without mutating it. The deal generator rejects five hand sets whose visible choices cannot reach 20.
 
@@ -117,7 +119,7 @@ Let players trade three coloured specimens to complete museum collections while 
 
 ### [The Last Local](../projects/thela/index.html)
 
-Listed as **Thela Empire**. Source locations include `works L100`, `batch L111`, `earn L112`.
+Listed as **Thela Empire**. Source locations include `works L112`, `batch L123`, `earn L124`.
 
 Search the first four orders for a winning sequence, then preview exact proceeds including front tips and hot batches.
 
@@ -139,7 +141,7 @@ Schedule ferry boarding where grouping adjacent passenger types earns priority b
 
 ### [Akhri Yudh](../projects/akhri/index.html)
 
-Source locations include `plan L204`, `play L393`.
+Source locations include `plan L205`, `play L414`.
 
 Generate a nine exchange rival schedule and resolve both moves together, including stamina, healing, reflection and one elemental burst.
 
@@ -161,7 +163,7 @@ Build a debate duel where a rebuttal reflects an accusation and recovery restore
 
 ### [The Dawn Route](../projects/andolan/index.html)
 
-Listed as **ANDOLAN**. Source locations include `light L97`, `count L98`, `init L99`.
+Listed as **ANDOLAN**. Source locations include `light L107`, `count L108`, `init L109`.
 
 Project one neighbourhood meeting onto a copied grid, adding two locally and one orthogonally. Count completed rows and columns independently.
 
@@ -183,7 +185,7 @@ Plan mobile clinics whose visits cover adjoining districts and unlock full trans
 
 ### [Class Clown](../projects/clown/index.html)
 
-Source locations include `init L309`, `move L320`, `handle L339`.
+Source locations include `init L332`, `move L343`, `handle L365`.
 
 Advance a turn based patrol over a five column desk grid, preview the next watched line and offer hiding as a safe turn cost.
 
@@ -205,7 +207,7 @@ Retrieve exhibits in a gallery while guards sweep alternating rows and columns.
 
 ### [Two Bats Left](../projects/jhk/index.html)
 
-Listed as **Jaanta Hai Kya**. Source locations include `init L98`, `outcome L99`, `act L106`.
+Listed as **Jaanta Hai Kya**. Source locations include `init L111`, `outcome L112`, `act L119`.
 
 Pair each delivery with a different guarded shot. Score the response and remove that shot from the available set until a single reset.
 
@@ -229,7 +231,7 @@ Route four specialist rescue crews to changing emergencies before a single shift
 
 ### [8 Ball Esports](../projects/eight/index.html)
 
-Source locations include `step L375`, `pocket L368`, `settle L395`.
+Source locations include `step L401`, `pocket L393`, `settle L423`.
 
 Advance balls with drag and damped cushions, separate overlapping pairs and exchange a normal impulse. Settle applies fouls once motion stops.
 
@@ -251,7 +253,7 @@ Build a tabletop recycling game where hazardous discs must leave the table last.
 
 ### [Cue Circuit](../projects/cue/index.html)
 
-Source locations include `move L261`, `forecast L279`.
+Source locations include `move L262`, `forecast L280`.
 
 Use the same reflected motion calculation for a projected dotted path and the live ball. Truncate the guide after its first rebound plus 190 distance units.
 
@@ -273,7 +275,7 @@ Plan magnetic cargo launches around circular deflectors before committing a limi
 
 ### [Paddle Duel · Break Point](../projects/paddle-duel/index.html)
 
-Listed as **Paddle Duel**. Source locations include `grab L298`, `step L262`, `arm L253`, `grab override L372`.
+Listed as **Paddle Duel**. Source locations include `grab L329`, `step L291`, `arm L281`, `grab override L403`.
 
 Lock each pointer to a paddle, steer returns by hit position and bank two successful contacts for a stronger shot.
 
@@ -295,7 +297,7 @@ Make a cooperative relay where opposite platforms bounce a probe through moving 
 
 ### [Kat Gaya](../projects/kat/index.html)
 
-Source locations include `handle L312`, `step L321`.
+Source locations include `handle L341`, `step L351`.
 
 Generate three lane traffic with one lane clear of cars in each new batch. A timed horn removes cars from the target lane while preserving tickets.
 
@@ -317,7 +319,7 @@ Guide a storm rescue truck through flooded lanes while keeping passenger pickups
 
 ### [Neon Invaders](../projects/stereo/index.html)
 
-Source locations include `formation L309`, `burst L327`, `step L331`.
+Source locations include `formation L339`, `burst L366`, `step L370`.
 
 Build six columns of foes with armoured leaders in later waves. Animate formation offsets and charge a piercing missile after five hits.
 
@@ -339,7 +341,7 @@ Clear invasive spores drifting above a reef with a charged beam that also interc
 
 ### [Confluence](../projects/conf/index.html)
 
-Source locations include `pulse L246`, `cast L259`.
+Source locations include `pulse L249`, `cast L262`.
 
 Push enemies radially away from the acting character and temporarily interrupt their movement. A separate team rally protects against the rival pulse.
 
@@ -361,7 +363,7 @@ Design an ice rink contest where crews hold a marked circle using timed gusts an
 
 ### [Orbit Guard · Solar Reserve](../projects/orbit-guard/index.html)
 
-Listed as **Orbit Guard**. Source locations include `aim L300`, `step L269`, `spend L268`.
+Listed as **Orbit Guard**. Source locations include `aim L333`, `step L300`, `spend L299`.
 
 Steer a shield with pointer angle and test incoming rocks inside a radial band. Gold pickups store one two second pulse that covers all angles.
 
@@ -383,7 +385,7 @@ Protect a tide pool by steering an inlet that admits selected drifting seeds.
 
 ### [Gate Flight](../projects/flight/index.html)
 
-Source locations include `init L311`, `step L331`, `gate L410`.
+Source locations include `init L334`, `step L366`, `gate L457`.
 
 Choose ten gates and sample aim every three seconds. Distance determines a perfect, ordinary or missed crossing with a limited streak bonus.
 
@@ -405,7 +407,7 @@ Photograph migrating birds by centring a viewfinder at planned shutter intervals
 
 ### [Ctrl + Alt + Detention](../projects/detention/index.html)
 
-Source locations include `toss L321`, `target L339`, `resolve L345`, `bank L313`.
+Source locations include `toss L350`, `target L368`, `resolve L374`, `bank L339`.
 
 Record the aim and tool at launch, sample moving destinations on arrival and accumulate unbanked rewards that the player can secure separately.
 
@@ -427,7 +429,7 @@ Throw parcels onto moving river barges and decide when to cash out a delivery st
 
 ### [Akhri Yudh · Yuga](../projects/yuga-arena/index.html)
 
-Source locations include `route L235`, `reset L242`, `target L250`, `strike L261`.
+Source locations include `route L237`, `reset L245`, `target L253`, `strike L264`.
 
 Shuffle eight ring targets, limit opposite jumps and rotate the route for each runner. A nearby successful strike delays competing runners.
 
@@ -449,7 +451,7 @@ Race weather drones between ring sensors while contestants share the same route 
 
 ### [Cue Circuit · 2D](../projects/cue2/index.html)
 
-Source locations include `place L252`, `evaluate L407`, `settle L414`.
+Source locations include `place L253`, `evaluate L422`, `settle L429`.
 
 Recreate the same rack for the player and the house, then compare shots using distinct scratch, miss, near miss and pot scores.
 
@@ -471,7 +473,7 @@ Build a curling duel in which both teams face identical starting stones and earn
 
 ### [Seal Circuit](../projects/seal/index.html)
 
-Source locations include `newFace L306`, `distance L316`, `judge L317`.
+Source locations include `newFace L329`, `distance L344`, `judge L345`.
 
 Choose a new symbol and score the circular separation between a rotating pointer and its target, with a shrinking window after each point.
 
@@ -493,7 +495,7 @@ Tune a mechanical observatory by choosing the correct lens and striking a rotati
 
 ### [Box Trial](../projects/box-trial/index.html)
 
-Source locations include `touch L355`, `jumpTo L333`, `project L389`, `handle L342`.
+Source locations include `touch L383`, `jumpTo L358`, `project L417`, `handle L367`.
 
 Invert the displayed floor transform before dashing, limit travel and accept a timed counter only inside the marked pad.
 
@@ -517,7 +519,7 @@ Deflect incoming signals from a projected factory floor where each pad opens for
 
 ### [Diya Lights · Petal Courts](../projects/diya-lights/index.html)
 
-Listed as **Diya Lights**. Source locations include `affected L223`, `flip L229`, `begin L238`.
+Listed as **Diya Lights**. Source locations include `affected L236`, `flip L242`, `begin L264`.
 
 Build a solvable toggle field by starting lit and applying reversible moves. Each tile can affect orthogonal or diagonal neighbours.
 
@@ -539,7 +541,7 @@ Create a greenhouse shade puzzle where diagonal and straight shutters redirect s
 
 ### [Crate Yard · Manifest 05](../projects/crate-yard/index.html)
 
-Listed as **Crate Yard**. Source locations include `move L286`, `undo L296`.
+Listed as **Crate Yard**. Source locations include `move L298`, `undo L308`.
 
 Apply a directional step or a single crate push and keep a snapshot of the player and boxes for undo. Warn about trapped corners.
 
@@ -561,7 +563,7 @@ Organise fragile observatory mirrors onto matching mounts without pulling or sta
 
 ### [Quiet Field · The Gardener’s Glove](../projects/quiet-field/index.html)
 
-Listed as **Quiet Field**. Source locations include `around L219`, `spread L225`, `deducible L234`, `plant L250`.
+Listed as **Quiet Field**. Source locations include `around L225`, `spread L231`, `deducible L240`, `plant L256`.
 
 Protect the opening cell and its neighbours, flood open clear patches and simulate local deductions to prefer boards that can be solved logically.
 
@@ -583,7 +585,7 @@ Survey a submerged ruin by using sonar counts to identify fragile floor tiles.
 
 ### [Earth Forge · Afterglow](../projects/afterglow/index.html)
 
-Source locations include `valid L203`, `move L315`, `back L312`.
+Source locations include `valid L219`, `move L347`, `back L344`.
 
 Grow a nonrepeating path through selected cells. Reaching the exit early or running out of valid neighbours closes the path and offers limited undo.
 
@@ -605,7 +607,7 @@ Trace an electrical inspection route that must cover every relay before reconnec
 
 ### [Pigment Thief](../projects/rang/index.html)
 
-Listed as **Paint a Patti · Rang Mahal**. Source locations include `init L97`, `act L100`, `reset L98`.
+Listed as **Paint a Patti · Rang Mahal**. Source locations include `init L112`, `act L115`, `reset L113`.
 
 Generate a target by pouring around three pots in a cycle. Snapshot the previous quantities so a transfer can be undone.
 
@@ -627,7 +629,7 @@ Balance fuel among three satellites linked by a one way transfer circuit.
 
 ### [Cinder Court](../projects/cinder/index.html)
 
-Source locations include `slide L317`, `handle L338`.
+Source locations include `slide L342`, `handle L363`.
 
 Slide to a wall, collect distinct flame bits in transit and spend a collected flame to break a barricade where motion stops.
 
@@ -649,7 +651,7 @@ Move a maintenance drone down ice tunnels where unique battery cells power locke
 
 ### [Mudra Garden](../projects/mudra/index.html)
 
-Source locations include `init L314`, `handle L321`, `route setup L303`.
+Source locations include `init L338`, `handle L345`, `route setup L325`.
 
 Build a reverse breadth first table from the three lamp goal. Sample states at an exact move distance and look up the next hint or a budget failure.
 
@@ -673,7 +675,7 @@ Design a three channel radio tuning puzzle with guaranteed shortest move counts 
 
 ### [Echo Tiles · Mirror Tide](../projects/echo-tiles/index.html)
 
-Listed as **Echo Tiles**. Source locations include `watch L266`, `choose L275`, `press L290`.
+Listed as **Echo Tiles**. Source locations include `watch L301`, `choose L310`, `press L325`.
 
 Present a timed sequence, then let the player choose forward recall or a reversed copy for double score.
 
@@ -695,7 +697,7 @@ Teach crane signals where repeating a dispatch clears a shift and reversing it e
 
 ### [Gesture Arcade](../projects/gesture/index.html)
 
-Source locations include `newSet L306`, `handle L315`.
+Source locations include `newSet L329`, `handle L340`.
 
 Switch between a fixed teaching sequence and growing random challenges. Every answer must counter the displayed pose using a three symbol cycle.
 
@@ -717,7 +719,7 @@ Train a courier to read harbour flags and signal a safe route using the counter 
 
 ### [Earth Forge · The Four Schools](../projects/dojo/index.html)
 
-Source locations include `deal L200`, `study L211`, `act L362`.
+Source locations include `deal L201`, `study L214`, `act L376`.
 
 Build four lessons of three moves, hide them for recall and keep the current step on a miss while reducing lives.
 
@@ -739,7 +741,7 @@ Teach emergency hand signals with a study phase and a choice between extra hints
 
 ### [The Shadow Stall](../projects/silhouettes/index.html)
 
-Listed as **Paint a Patti · Silhouette Studies**. Source locations include `stamp L94`, `init L96`, `act L98`.
+Listed as **Paint a Patti · Silhouette Studies**. Source locations include `stamp L94`, `init L97`, `act L99`.
 
 Represent handle side, lid and foot as independent bits. Generate direct matches and mirror challenges by toggling the two handle bits.
 
@@ -763,7 +765,7 @@ Identify reverse impressions on handmade seals where orientation changes but dec
 
 ### [Second Source](../projects/ay/index.html)
 
-Listed as **Andhbhakt ya Deshbhakt**. Source locations include `init L112`, `draw L113`, `act L119`.
+Listed as **Andhbhakt ya Deshbhakt**. Source locations include `init L129`, `draw L130`, `act L136`.
 
 Randomise the decisive document and truth value independently. Award a point for the evidence choice and another for the verdict.
 
@@ -785,7 +787,7 @@ Train a field scientist to compare fictional sensor logs before approving a disc
 
 ### [Missing Dates](../projects/sabha/index.html)
 
-Listed as **SABHA**. Source locations include `init L118`, `draw L119`, `act L125`.
+Listed as **SABHA**. Source locations include `init L136`, `draw L137`, `act L143`.
 
 Start from two sorted anchors and ask for the gap where a new event belongs. Insert at the correct index even after an incorrect guess.
 
@@ -807,7 +809,7 @@ Reconstruct a fictional expedition log from specimen dates and a limited season 
 
 ### [One False Seal](../projects/original/index.html)
 
-Listed as **Paint a Patti · Original**. Source locations include `init L94`, `draw L95`, `act L96`.
+Listed as **Paint a Patti · Original**. Source locations include `init L103`, `draw L104`, `act L105`.
 
 Build two consecutive candidate numbers and three shuffled statements with exactly one contradiction. Reveal why the selected statement succeeds or fails.
 

@@ -99,6 +99,8 @@ canvas:focus-visible{outline-offset:-4px}
 .hand #strike[data-reach=no]{background:var(--panel);color:var(--a);box-shadow:none}
 .hand #strike[data-reach=yes]{background:#ffe691;color:#221431;border-color:#ffecad}
 /* /hand-style */
+.hand #playBar #go.hot:first-child{flex:1}
+.hand #playBar #runTo[hidden]{display:none}
 </style></head>
 <body><main>
 <header><div><div class=kicker>Temple sprint   /   Four-way arena</div><h1>Akhri Yudh · Yuga</h1></div><div id=hud><output id=time></output><button id=go>Start</button></div><button id=handHelp aria-label="How to play" aria-haspopup="dialog" aria-controls=handManual>?</button></header>
@@ -112,8 +114,8 @@ canvas:focus-visible{outline-offset:-4px}
 <div id=playBar class=handOnly><button id=runTo>Run to lamp</button></div>
 <section class=row><button id=strike class=hot>Strike · Space</button><button id=dash>Sprint · Shift</button></section>
 <small>Tap a lamp or use WASD and arrows to move · P pauses</small>
-<details><summary>How to play &amp; controls</summary><p>Tap or drag to run to a point. On a keyboard, hold WASD or arrow keys. You wear the crown. The flashing gold ring is your destination. The thin mint ring shows the following lamp.</p><p>Tap Strike or press Space within the gold halo. The lamp ignites, and nearby rival runners are briefly stunned. Use Sprint or Shift for an extra burst of speed on long crossings. It refills in 3.5 seconds.</p><p>All four runners follow different paths. Each runner can light the same lamp once. First to eight wins. At 45 seconds the highest score wins and equal leaders share victory. P pauses.</p></details>
-</main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Tap a destination or use Run to lamp for the current target. Strike in the gold ring, then chase the next lamp. Sprint recharges in 3.5 seconds.</p></dialog><script>
+<details><summary>How to play &amp; controls</summary><p>Tap or drag to run to a point. On a keyboard, hold WASD or arrow keys. You wear the crown. The flashing gold ring is your destination. The thin mint ring shows the following lamp.</p><p>Strike within the small centre ring to instantly reset Sprint. Tap Strike or press Space within the gold halo. The lamp ignites, and nearby rival runners are briefly stunned. Use Sprint or Shift for an extra burst of speed on long crossings. It refills in 3.5 seconds.</p><p>All four runners follow different paths. Each runner can light the same lamp once. First to eight wins. At 45 seconds the highest score wins and equal leaders share victory. P pauses.</p></details>
+</main><dialog id=handManual aria-labelledby=handTitle><div class=bar><h2 id=handTitle>How to play</h2><button id=handClose class=hot>Close</button></div><p>Tap a destination or use Run to lamp for the current target. Strike in the gold ring, then chase the next lamp. Sprint recharges in 3.5 seconds or instantly on a centre strike.</p></dialog><script>
 'use strict';
 /* hand-start */
 // Portrait controls and desktop share one set of game objects and handlers.
@@ -215,20 +217,20 @@ function pause(){
 }
 function start(){
  if(mode!=='ready')return
- mode='live';clearVeil();$('go').textContent='Pause';$('go').classList.remove('hot')
+ mode='live';aim=target(me).slice();$('runTo').hidden=false;clearVeil();$('go').textContent='Pause';$('go').classList.remove('hot')
  canvas.focus({preventScroll:true});say(startHint);schedule()
 }
 function begin(){
- mode='ready';clearVeil();$('go').disabled=false;$('go').textContent='Start';$('go').classList.add('hot');reset();paint()
+ mode='ready';clearVeil();$('go').disabled=false;$('go').textContent='Run to gold';$('runTo').hidden=true;$('go').classList.add('hot');reset();paint()
 }
 function gameover(title,msg){
- mode='over';$('go').disabled=true;runID++;say(msg);veil(title,msg,'Play again',()=>{begin();start()})
+ document.dispatchEvent(new Event('gameslop:finish'));mode='over';$('go').disabled=true;runID++;say(msg);veil(title,msg,'Play again',()=>{begin();start()})
 }
 $('go').onclick=()=>mode==='ready'?start():pause()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',pause)
 
-const startHint='Run to the gold lamp. Strike inside the halo.'
+const startHint='Strike inside the halo. Aim for the centre to refill Sprint.'
 const lamps=Array.from({length:8},(_,i)=>[480+352*Math.cos(i*Math.PI/4-Math.PI/2),285+203*Math.sin(i*Math.PI/4-Math.PI/2)])
 const colors=['#ffe083','#85ebff','#ff8893','#a5f29e'],names=['You','Rain','Fire','Grove']
 let time,runners,me,aim,boost,cd,down,drag,burst,wrong
@@ -239,8 +241,9 @@ function route(){
  }while(out.slice(1).filter((v,i)=>Math.abs(v-out[i])===4).length>2)
  return out
 }
+let perfect=0,record=0
 function reset(){
- time=45;boost=cd=burst=wrong=0;down=new Set();aim=drag=null
+ perfect=0;time=45;boost=cd=burst=wrong=0;down=new Set();aim=drag=null
  let order=route()
  runners=names.map((n,i)=>({x:435+30*i,y:285,i,order:order.map(z=>(z+2*i)%8),points:0,delay:.12*i}))
  me=runners[0]
@@ -261,13 +264,15 @@ function withinReach(){return dist(me,target(me))<=57}
 function strike(){
  if(mode!=='live')return
  if(!withinReach()){wrong=.6;say('Move closer to lamp '+(me.order[me.points]+1)+' before striking.');return}
+ const centred=dist(me,target(me))<=20
+ if(centred){perfect++;cd=0;boost=0;record=Math.max(record,perfect)}
  me.points++;burst=.45;wrong=0
  for(let f of runners.slice(1))if(Math.hypot(f.x-me.x,f.y-me.y)<138)f.delay+=1.05
- if(me.points===8){finish();paint()}else {announce();paint()}
+ if(me.points===8){finish();paint()}else {announce();if(centred)say('Bullseye! Sprint ready · Next lamp '+(me.order[me.points]+1));paint()}
 }
 function finish(){
  let best=Math.max(...runners.map(p=>p.points)),leaders=runners.filter(p=>p.points===best),won=leaders.includes(me)
- gameover(won?leaders.length>1?'Shared victory':'Temple alight':names[leaders[0].i]+' wins','You lit '+me.points+' of 8 lamps in '+(45-time).toFixed(1)+' seconds.')
+ gameover(won?leaders.length>1?'Shared victory':'Temple alight':names[leaders[0].i]+' wins','You lit '+me.points+' of 8 lamps in '+(45-time).toFixed(1)+' seconds. Bullseyes '+perfect+' · Best '+record+'.')
 }
 function update(dt){
  time=Math.max(0,time-dt);cd=Math.max(0,cd-dt);boost=Math.max(0,boost-dt);burst=Math.max(0,burst-dt)
@@ -366,12 +371,17 @@ function draw(){
  lamps.forEach(([x,y],i)=>{
   let which=me.order.indexOf(i),lit=which<me.points,gold=which===me.points,next=which===me.points+1
   if(gold){
+   let pulse=low?0:Math.sin(time*5)*4
+   beam(x,y-24,42,82,'#ffd83875')
+   diamond(x,y-59+pulse,13,18,'#fff8c8')
+   diamond(x,y-59+pulse,7,10,'#ff9520')
    glow(x,y,91,'#ffc43599')
    ring('#fff498',x,y,57,6)
    if(!low)ring('#ffec8ca0',x,y,65+3*Math.sin(time*6),2)
   }else if(next)ring('#80ffe3',x,y,49,3)
   if(lit)glow(x,y,66,'#ff7c3660')
   circle(grad(y-30,y+32,gold?'#b96726':'#754455','#160e28','#34183b'),x,y,34);ring(lit?'#ff9c46':gold?'#ffdf95':'#aa7581',x,y,33,4)
+  if(gold)ring('#fff5c5',x,y,20,2)
   if(lit){poly('#ff803c',x-13,y-19,x-3,y-63,x+5,y-44,x+16,y-51,x+15,y-19);circle('#ffe98e',x,y-23,11)}
   label(i+1,x,y+1,31,lit?'#ffbe67':'#fff3df','Georgia')
   for(let j=1;j<4;j++)if(runners[j].order.indexOf(i)<runners[j].points)circle(colors[j],x+15*(j-2),y+38,5)

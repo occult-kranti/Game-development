@@ -1,6 +1,6 @@
 # Earth Forge · The Four Schools
 
-**Earth Forge · The Four Schools** · Action · Canvas / DOM · Gameslop 12
+**Earth Forge · The Four Schools** · Action · Canvas / DOM · Gameslop 13
 
 [Play](https://gameslop.occultkranti.com/play/dojo) · [Source](index.html) · [All games](../) · [Reuse matrix](../../reuse/reuse-matrix.csv)
 
@@ -10,9 +10,35 @@
 
 Players who enjoy memory tests with time to think. Study three moves, hide the cards and repeat the sequence to earn each school’s seal.
 
+## Release 13
+
+Reed is the default. The student selector opens on request and moves remain covered until correctly recalled or hinted. A clean school restores one lost life. Pose flashes and a best-seal count reinforce accuracy.
+
+**First move**
+
+Earn a seal from each of four schools. Study three moves, then hide them and repeat.
+
+**Try on a second run**
+
+Finish a school without a miss to regain a lost life.
+
+## Design study
+
+[Crypt of the NecroDancer](https://store.steampowered.com/app/247080/) by Brace Yourself Games. Rhythm can organize a sequence of tactical inputs.
+
+**Art experiment**
+
+Frame three evenly spaced cards. Replace each hidden glyph with the same neutral silhouette and reveal one verified step at a time.
+
+**Engineering experiment**
+
+Keep deal separate from study and keep act on the current step after an error. Update accessibility text when the demonstration ends. Compare with [Sinon fake timers](https://github.com/sinonjs/fake-timers/blob/0d19e225dae4fa86c51f63cd11726faf9c8720a0/README.md).
+
+These proposals are separate from the shipped changes. [Evidence and method](../../reporting/iteration-13/).
+
 ## What to carry forward
 
-[deal L200](index.html#L200), [study L211](index.html#L211), [act L362](index.html#L362)
+[deal L201](index.html#L201), [study L214](index.html#L214), [act L376](index.html#L376)
 
 Build four lessons of three moves, hide them for recall and keep the current step on a miss while reducing lives.
 
@@ -70,6 +96,6 @@ Check — Compare channel key counts and file bytes, then sample every display f
 
 Miss the second move, then correct it. Check that the third move remains available and three successes advance exactly one lesson.
 
-The [round ledger](../../reporting/mobile-rounds.csv) has 10 simulated checks for game ID `dojo`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
+The [round ledger](../../reporting/iteration-13/rounds.csv) has 10 simulated checks for game ID `dojo`. Filter that column for outcomes. Verify physical touch and viewport fit separately.
 
-Source payload 28,038 bytes. The release checksum is in [the catalog](../catalog.csv).
+Source payload 29,822 bytes. The release checksum is in [the catalog](../catalog.csv).
